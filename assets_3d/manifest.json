@@ -1,0 +1,90 @@
+{
+  "schema_id": "urn:teleion:grid:procedural_material_and_mesh_forge:v1",
+  "grid_id": "procedural_material_and_mesh_forge_grid_v1",
+  "active_cell": "studio_pbr_1024_rtx3060",
+  "blender_version": "4.3.2",
+  "asset_count": 4,
+  "assets": [
+    {
+      "id": "interceptor_craft",
+      "display_name": "Interceptor Craft",
+      "category": "Aerospace Vehicle",
+      "filename": "interceptor_craft.glb",
+      "bytes": 5576648,
+      "sha256": "aae4db48aa0b4260817a65b6e19792a9a75d80ba21ecdae52135b836f909bfae",
+      "glb_magic_verified": true,
+      "vertex_count": 2992,
+      "polygon_count": 2976,
+      "triangle_count": 5904,
+      "material_slots": 4,
+      "pbr_textures_used": [
+        "brushed_titanium_hull",
+        "cyber_hex_armor",
+        "holographic_carbon_weave",
+        "neon_circuit_floor"
+      ],
+      "compile_sec": 2.818
+    },
+    {
+      "id": "sentinel_mech",
+      "display_name": "Sentinel Mech",
+      "category": "Articulated Automaton",
+      "filename": "sentinel_mech.glb",
+      "bytes": 4788740,
+      "sha256": "cdb5777fa1283d45209ed45952470541285fd375e5a08d6353cc14f582988736",
+      "glb_magic_verified": true,
+      "vertex_count": 3208,
+      "polygon_count": 3196,
+      "triangle_count": 6304,
+      "material_slots": 4,
+      "pbr_textures_used": [
+        "cyber_hex_armor",
+        "industrial_steel_grate",
+        "brushed_titanium_hull",
+        "neon_circuit_floor"
+      ],
+      "compile_sec": 4.404
+    },
+    {
+      "id": "obsidian_portal_gate",
+      "display_name": "Obsidian Portal Gate",
+      "category": "Architectural Monolith",
+      "filename": "obsidian_portal_gate.glb",
+      "bytes": 10721088,
+      "sha256": "a6b1d15ccf73580a5f9e6e872bf4cebaac204381516d55e03db94ae327739d84",
+      "glb_magic_verified": true,
+      "vertex_count": 3040,
+      "polygon_count": 3082,
+      "triangle_count": 5996,
+      "material_slots": 4,
+      "pbr_textures_used": [
+        "obsidian_temple_brick",
+        "alien_crystal_basalt",
+        "volcanic_magma_crust",
+        "cyber_hex_armor"
+      ],
+      "compile_sec": 8.454
+    },
+    {
+      "id": "aether_reactor_core",
+      "display_name": "Aether Reactor Core",
+      "category": "Energy Relic",
+      "filename": "aether_reactor_core.glb",
+      "bytes": 8178004,
+      "sha256": "c680ecc1ea80fdaf774e593880e519b673cd1b8ddfb67fb7bb2491becf96bfc9",
+      "glb_magic_verified": true,
+      "vertex_count": 6072,
+      "polygon_count": 6070,
+      "triangle_count": 12004,
+      "material_slots": 5,
+      "pbr_textures_used": [
+        "alien_crystal_basalt",
+        "frozen_glacier_ice",
+        "holographic_carbon_weave",
+        "brushed_titanium_hull",
+        "neon_circuit_floor"
+      ],
+      "compile_sec": 6.345
+    }
+  ]
+}

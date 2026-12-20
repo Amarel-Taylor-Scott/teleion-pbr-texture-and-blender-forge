@@ -1,0 +1,300 @@
+# syntax=docker/dockerfile:1.7
+# Multi-stage Teleion Game Forge GPU-ready container image.
+# Build from repository root:
+#   docker build -f deploy/containers/Dockerfile.game-forge -t teleion-game-forge:latest .
+# Optional slim build without Blender/Godot:
+#   docker build -f deploy/containers/Dockerfile.game-forge \
+#     --build-arg INSTALL_BLENDER=0 --build-arg INSTALL_GODOT=0 \
+#     -t teleion-game-forge:web-only .
+
+ARG UBUNTU_TAG=24.04
+ARG NODE_VERSION=22.14.0
+ARG RUST_TOOLCHAIN=stable
+ARG INSTALL_BLENDER=1
+ARG BLENDER_VERSION=4.3.2
+ARG INSTALL_GODOT=1
+ARG GODOT_VERSION=4.3
+ARG GODOT_RELEASE_TAG=4.3-stable
+
+# =============================================================================
+# Stage 1: Core OS, Python 3.12, Node 22, C++17 (g++), Rust cargo, FFmpeg
+# =============================================================================
+FROM ubuntu:${UBUNTU_TAG} AS base-toolchains
+
+ARG NODE_VERSION
+ARG RUST_TOOLCHAIN
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    RUSTUP_HOME=/opt/rustup \
+    CARGO_HOME=/opt/cargo \
+    FORGE_VENV=/opt/forge-venv \
+    PATH="/opt/forge-venv/bin:/opt/cargo/bin:/opt/node/bin:/opt/blender:/opt/godot:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      wget \
+      git \
+      jq \
+      unzip \
+      xz-utils \
+      bzip2 \
+      pkg-config \
+      build-essential \
+      g++ \
+      cmake \
+      python3.12 \
+      python3.12-venv \
+      python3.12-dev \
+      python3-pip \
+      ffmpeg \
+      xvfb \
+      libgl1 \
+      libegl1 \
+      libgles2 \
+      libopengl0 \
+      libvulkan1 \
+      mesa-vulkan-drivers \
+      libx11-6 \
+      libxi6 \
+      libxxf86vm1 \
+      libxfixes3 \
+      libxrender1 \
+      libxkbcommon0 \
+      libsm6 \
+      libice6 \
+      libfontconfig1 \
+      libasound2t64 \
+      libnss3 \
+      libgbm1 \
+      libatk-bridge2.0-0 \
+      libgtk-3-0 \
+    && rm -rf /var/lib/apt/lists/* \
+    && update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.12 1
+
+# Install Node 22 LTS from official binary tarball (no curl | sh)
+RUN set -eux; \
+    ARCH="$(dpkg --print-architecture)"; \
+    case "${ARCH}" in \
+      amd64) NODE_ARCH="x64" ;; \
+      arm64) NODE_ARCH="arm64" ;; \
+      *) echo "Unsupported arch: ${ARCH}" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz" -o /tmp/node.tar.xz; \
+    mkdir -p /opt/node; \
+    tar -xJf /tmp/node.tar.xz --strip-components=1 -C /opt/node; \
+    rm -f /tmp/node.tar.xz; \
+    node -v; npm -v
+
+# Install Rust toolchain (cargo + rustc)
+RUN set -eux; \
+    curl -fsSL https://sh.rustup.rs -o /tmp/rustup-init.sh; \
+    sh /tmp/rustup-init.sh -y --no-modify-path --profile minimal --default-toolchain "${RUST_TOOLCHAIN}"; \
+    rm -f /tmp/rustup-init.sh; \
+    cargo --version; rustc --version
+
+# =============================================================================
+# Stage 2: Python Scientific / Media Stack + Playwright Chromium
+# =============================================================================
+FROM base-toolchains AS playwright-layer
+
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
+
+RUN set -eux; \
+    python3 -m venv "${FORGE_VENV}"; \
+    "${FORGE_VENV}/bin/pip" install --no-cache-dir --upgrade pip wheel setuptools; \
+    "${FORGE_VENV}/bin/pip" install --no-cache-dir \
+      numpy \
+      scipy \
+      pillow \
+      playwright \
+      pytest \
+      requests; \
+    "${FORGE_VENV}/bin/playwright" install --with-deps chromium; \
+    rm -rf /var/lib/apt/lists/* /root/.cache/pip
+
+# =============================================================================
+# Stage 3: Optional Headless Blender 4.3.2 & Godot 4.3 Engine Layer
+# =============================================================================
+FROM playwright-layer AS dcc-engines
+
+ARG INSTALL_BLENDER
+ARG BLENDER_VERSION
+ARG INSTALL_GODOT
+ARG GODOT_VERSION
+ARG GODOT_RELEASE_TAG
+
+RUN set -eux; \
+    mkdir -p /opt/blender /opt/godot; \
+    if [ "${INSTALL_BLENDER}" = "1" ]; then \
+      BLENDER_MINOR="$(echo "${BLENDER_VERSION}" | awk -F. '{print $1"."$2}')"; \
+      BLENDER_URL="https://download.blender.org/release/Blender${BLENDER_MINOR}/blender-${BLENDER_VERSION}-linux-x64.tar.xz"; \
+      curl -fsSL "${BLENDER_URL}" -o /tmp/blender.tar.xz; \
+      tar -xJf /tmp/blender.tar.xz --strip-components=1 -C /opt/blender; \
+      rm -f /tmp/blender.tar.xz; \
+      ln -sf /opt/blender/blender /usr/local/bin/blender; \
+      /usr/local/bin/blender --version; \
+    fi; \
+    if [ "${INSTALL_GODOT}" = "1" ]; then \
+      GODOT_URL="https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE_TAG}/Godot_v${GODOT_RELEASE_TAG}_linux.x86_64.zip"; \
+      curl -fsSL "${GODOT_URL}" -o /tmp/godot.zip; \
+      unzip -q /tmp/godot.zip -d /opt/godot; \
+      rm -f /tmp/godot.zip; \
+      GODOT_BIN="$(find /opt/godot -maxdepth 2 -type f -name 'Godot_v*' | head -n 1)"; \
+      chmod +x "${GODOT_BIN}"; \
+      ln -sf "${GODOT_BIN}" /usr/local/bin/godot4; \
+      ln -sf "${GODOT_BIN}" /usr/local/bin/godot; \
+      /usr/local/bin/godot4 --version || true; \
+    fi
+
+# =============================================================================
+# Stage 4: Final Runtime Workspace & Entrypoint
+# =============================================================================
+FROM dcc-engines AS runtime
+
+ENV WORKSPACE_DIR=/workspace/teleion-game-forge \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=all \
+    AWS_PROFILE=baltor-grant \
+    WRANGLER_LOG_PATH=/tmp/wrangler-logs \
+    NODE_OPTIONS=--dns-result-order=ipv4first \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /workspace/teleion-game-forge
+
+# Copy workspace into container image (heavy runtime outputs can be volume-mounted)
+COPY config ./config
+COPY engines ./engines
+COPY games ./games
+COPY tools ./tools
+COPY textures ./textures
+COPY cinema ./cinema
+COPY custom_skills ./custom_skills
+COPY research ./research
+COPY knowledge_harvest ./knowledge_harvest
+COPY tests ./tests
+COPY deploy ./deploy
+
+# Pre-compile C++17 SDF Raymarching Engine binary if sources exist
+RUN set -eux; \
+    if [ -f engines/engine_cpp/main.cpp ]; then \
+      g++ -std=c++17 -O3 -pthread -o engines/engine_cpp/raymarch_runner engines/engine_cpp/main.cpp; \
+    fi; \
+    mkdir -p recordings/videos recordings/vertical recordings/screenshots recordings/telemetry assets_3d /tmp/wrangler-logs
+
+# Create unified entrypoint driven by config/cloud_deploy_grid.json
+RUN cat <<'EOF' > /usr/local/bin/forge-entrypoint.sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+WORKSPACE="${WORKSPACE_DIR:-/workspace/teleion-game-forge}"
+GRID_FILE="${WORKSPACE}/config/cloud_deploy_grid.json"
+MODE="${1:-arcade}"
+shift || true
+
+read_grid() {
+  python3 - "${GRID_FILE}" "$1" <<'PY'
+import json, sys
+data = json.load(open(sys.argv[1], "r", encoding="utf-8"))
+cur = data["resolved_cell"]
+for key in sys.argv[2].split("."):
+    cur = cur[key]
+print(cur)
+PY
+}
+
+case "${MODE}" in
+  arcade)
+    PORT="${FORGE_ARCADE_PORT:-$(read_grid containers.services.forge_arcade.port)}"
+    echo "[forge-arcade] Serving ${WORKSPACE} on 0.0.0.0:${PORT}"
+    exec python3 - "${WORKSPACE}" "${PORT}" <<'PY'
+import http.server
+import json
+import os
+import socketserver
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1]).resolve()
+port = int(sys.argv[2])
+os.chdir(root)
+
+class ForgeHandler(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cross-Origin-Embedder-Policy", "credentialless")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        super().end_headers()
+
+    def do_GET(self):
+        if self.path == "/api/health":
+            payload = json.dumps({"status": "ok", "service": "teleion-forge-arcade", "port": port}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        super().do_GET()
+
+socketserver.TCPServer.allow_reuse_address = True
+with socketserver.TCPServer(("0.0.0.0", port), ForgeHandler) as httpd:
+    httpd.serve_forever()
+PY
+    ;;
+  playtest)
+    DURATION="${PLAYTEST_DURATION_SEC:-$(read_grid containers.services.forge_playtest_runner.playtest_duration_sec)}"
+    SEED="${PLAYTEST_SEED:-$(read_grid containers.services.forge_playtest_runner.playtest_seed)}"
+    echo "[forge-playtest-runner] Running orchestrator (duration=${DURATION}s, seed=${SEED})"
+    exec python3 "${WORKSPACE}/tools/playtest_and_record_orchestrator.py" \
+      --duration-sec "${DURATION}" \
+      --seed "${SEED}" \
+      "$@"
+    ;;
+  blender)
+    echo "[forge-blender-worker] Running procedural PBR texture forge + Blender 3D asset forge"
+    python3 "${WORKSPACE}/tools/procedural_pbr_texture_forge.py"
+    exec blender --background --python "${WORKSPACE}/tools/blender_3d_asset_forge.py" "$@"
+    ;;
+  cpp)
+    echo "[forge-cpp-worker] Compiling and running Solar Vortex C++17 SDF raymarcher"
+    g++ -std=c++17 -O3 -pthread -o "${WORKSPACE}/engines/engine_cpp/raymarch_runner" "${WORKSPACE}/engines/engine_cpp/main.cpp"
+    exec "${WORKSPACE}/engines/engine_cpp/raymarch_runner" \
+      --config "${WORKSPACE}/config/engine_cpp_grid.json" \
+      --out-video /tmp/solar_vortex_video_only.mp4 \
+      --out-events /tmp/solar_vortex_events.json \
+      --ffmpeg "$(command -v ffmpeg)" \
+      "$@"
+    ;;
+  verify)
+    echo "[forge-verify] Checking installed toolchains and grid integrity"
+    python3 --version
+    node --version
+    g++ --version | head -n 1
+    cargo --version
+    ffmpeg -version | head -n 1
+    command -v blender >/dev/null && blender --version | head -n 1 || echo "blender: skipped"
+    command -v godot4 >/dev/null && godot4 --version | head -n 1 || echo "godot4: skipped"
+    python3 -c "import json; g=json.load(open('${GRID_FILE}')); print('grid_id:', g['grid_id'], 'state:', g['ledger']['state'])"
+    ;;
+  shell|bash)
+    exec /bin/bash "$@"
+    ;;
+  *)
+    exec "${MODE}" "$@"
+    ;;
+esac
+EOF
+RUN chmod +x /usr/local/bin/forge-entrypoint.sh
+
+EXPOSE 8765
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl -fsS "http://127.0.0.1:${FORGE_ARCADE_PORT:-8765}/api/health" >/dev/null || exit 1
+
+ENTRYPOINT ["/usr/local/bin/forge-entrypoint.sh"]
+CMD ["arcade"]

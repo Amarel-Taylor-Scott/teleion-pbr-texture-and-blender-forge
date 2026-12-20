@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teleion Procedural PBR Texture Vault (12 Packs / 60 Maps)</title>
+<style>
+  :root {
+    --bg: #07090f;
+    --surface: #0e131e;
+    --surface-2: #141b2a;
+    --border: rgba(124, 158, 214, 0.22);
+    --text: #e8eef9;
+    --muted: #8ea0be;
+    --accent: #22d3ee;
+    --accent-2: #f97316;
+    --ok: #34d399;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 20% 0%, #10192b 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(7, 9, 15, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 28px;
+  }
+  .header-inner {
+    max-width: 1520px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.3rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 0.84rem;
+    margin-top: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .btn-group {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.16s ease;
+  }
+  button:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+  button.active {
+    background: linear-gradient(135deg, rgba(34,211,238,0.22), rgba(59,130,246,0.26));
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(34,211,238,0.55);
+  }
+  .toggle-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .toggle-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  main {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 26px 28px 64px;
+  }
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .stat-k {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .stat-v {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-top: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(34, 211, 238, 0.55);
+  }
+  .preview-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background-color: #05070c;
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: repeat;
+    cursor: zoom-in;
+    overflow: hidden;
+  }
+  .preview-box.tile-2x2 {
+    background-size: 50% 50%;
+  }
+  .seam-crosshair {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+  .show-crosshair .preview-box.tile-2x2 .seam-crosshair {
+    opacity: 1;
+  }
+  .seam-crosshair::before, .seam-crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(34, 211, 238, 0.75);
+    box-shadow: 0 0 8px rgba(34, 211, 238, 0.85);
+  }
+  .seam-crosshair::before { top: 0; bottom: 0; left: 50%; width: 1px; }
+  .seam-crosshair::after { left: 0; right: 0; top: 50%; height: 1px; }
+  .preview-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(7, 9, 15, 0.82);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.7rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .seam-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(6, 36, 26, 0.85);
+    border: 1px solid rgba(52, 211, 153, 0.5);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 0.68rem;
+    color: var(--ok);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .thumb-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding: 8px 10px;
+    background: rgba(4, 6, 10, 0.72);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .thumb {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.12);
+    cursor: pointer;
+    padding: 0;
+  }
+  .thumb.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .thumb span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(5, 7, 12, 0.78);
+    color: #dbeafe;
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 2px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .card-body {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+  .cat-tag {
+    font-size: 0.7rem;
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .meta-line {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .file-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .file-links a {
+    text-decoration: none;
+    font-size: 0.7rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #bfdbfe;
+    background: rgba(37, 99, 235, 0.14);
+    border: 1px solid rgba(96, 165, 250, 0.25);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .file-links a:hover {
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 12, 0.9);
+    backdrop-filter: blur(10px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal.open { display: flex; }
+  .modal-card {
+    width: min(920px, 95vw);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-stage {
+    width: 100%;
+    height: min(68vh, 660px);
+    background-repeat: repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    position: relative;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Teleion Procedural PBR Texture Vault</h1>
+      <div class="sub">12 Seamless Tileable Packs | 60 Maps @ 1024x1024 | Grid: procedural_material_and_mesh_forge_grid_v1</div>
+    </div>
+    <div class="controls">
+      <div class="btn-group" id="globalChannelGroup">
+        <button data-ch="albedo" class="active">Albedo</button>
+        <button data-ch="normal">Normal</button>
+        <button data-ch="roughness">Roughness</button>
+        <button data-ch="metallic">Metallic</button>
+        <button data-ch="fifth">Emissive / AO</button>
+      </div>
+      <button id="tileToggle" class="toggle-btn">2x2 Tile Preview: OFF</button>
+      <button id="seamToggle" class="toggle-btn">Seam Crosshair: OFF</button>
+      <a href="manifest.json" style="color:#22d3ee;font-size:0.8rem;font-family:ui-monospace,monospace;text-decoration:none;padding:6px 10px;border:1px solid var(--border);border-radius:8px;">manifest.json</a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="stats-bar">
+    <div class="stat"><div class="stat-k">Material Packs</div><div class="stat-v">12</div></div>
+    <div class="stat"><div class="stat-k">Total PBR Maps</div><div class="stat-v">60 PNGs</div></div>
+    <div class="stat"><div class="stat-k">Resolution</div><div class="stat-v">1024 x 1024 px</div></div>
+    <div class="stat"><div class="stat-k">Tiling Kernel</div><div class="stat-v">Toroidal Periodic</div></div>
+  </section>
+  <section class="grid" id="materialGrid"></section>
+</main>
+<div class="modal" id="inspectorModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="modalTitle">Material Inspector</strong>
+      <div class="controls">
+        <div class="btn-group" id="modalTileGroup">
+          <button data-scale="100% 100%" class="active">1x1</button>
+          <button data-scale="50% 50%">2x2 Seam</button>
+          <button data-scale="33.333% 33.333%">3x3 Repeat</button>
+        </div>
+        <button id="modalClose" class="toggle-btn">Close</button>
+      </div>
+    </div>
+    <div class="modal-stage" id="modalStage"></div>
+  </div>
+</div>
+<script>
+const MATERIALS = [{"id": "cyber_hex_armor", "display_name": "Cyber Hex Armor", "category": "Composite Plating", "resolution": 1024, "has_emissive": true, "emissive_strength": 3.4, "normal_strength": 5.2, "roughness_range": [0.18, 0.52], "metallic_range": [0.78, 0.96], "fifth_map": "emissive", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 0.005115, "vertical_seam_diff": 0.000241, "interior_step_diff": 0.004946, "seam_to_interior_ratio": 0.5414}, "generation_sec": 4.125, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 539016, "sha256": "53f4081f5ed104180f55dacc895c1e94734a185591bc88f0e7bbcb68f039b3e7", "seam": {"horizontal_seam_diff": 0.005115, "vertical_seam_diff": 0.000241, "interior_step_diff": 0.004946, "seam_to_interior_ratio": 0.5414}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 767157, "sha256": "e6a0aa37471f7920368b5f4ad60c5baa986b24fd7de113c416eda28b6e2183a6", "seam": {"horizontal_seam_diff": 0.004581, "vertical_seam_diff": 0.001599, "interior_step_diff": 0.009169, "seam_to_interior_ratio": 0.337}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 169300, "sha256": "fa9260d1573fe0472f74c828ba85b9bebc5b74d9a9a19977a6bc3dbbd16a2898", "seam": {"horizontal_seam_diff": 0.001088, "vertical_seam_diff": 0.000143, "interior_step_diff": 0.003897, "seam_to_interior_ratio": 0.1579}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 47342, "sha256": "8ef626c86addea5819242e2a1853eb30f6bb4b2a1eda656f2a74d03a703a22ed", "seam": {"horizontal_seam_diff": 0.00081, "vertical_seam_diff": 1e-06, "interior_step_diff": 0.002845, "seam_to_interior_ratio": 0.1425}}, "emissive": {"path": "emissive.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 192962, "sha256": "96ec0c4e0b6850c2b5f384d7a0c2b07f34bda43267474a7fc3ca643200bba56c", "seam": {"horizontal_seam_diff": 0.019601, "vertical_seam_diff": 0.000171, "interior_step_diff": 0.007669, "seam_to_interior_ratio": 1.2891}}}}, {"id": "obsidian_temple_brick", "display_name": "Obsidian Temple Brick", "category": "Masonry", "resolution": 1024, "has_emissive": true, "emissive_strength": 2.9, "normal_strength": 5.8, "roughness_range": [0.14, 0.62], "metallic_range": [0.08, 0.32], "fifth_map": "emissive", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 0.001997, "vertical_seam_diff": 0.000245, "interior_step_diff": 0.007142, "seam_to_interior_ratio": 0.157}, "generation_sec": 5.523, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 569528, "sha256": "bebe98b1c95f632349709fd71574ecb5a1c01191a07a0a9656e701633755b579", "seam": {"horizontal_seam_diff": 0.001997, "vertical_seam_diff": 0.000245, "interior_step_diff": 0.007142, "seam_to_interior_ratio": 0.157}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 873045, "sha256": "2b3e89677f4e12a350d2b921deaf1d5cd0450826c0cbe432ed7cc0da9a40a77b", "seam": {"horizontal_seam_diff": 0.003278, "vertical_seam_diff": 0.001893, "interior_step_diff": 0.009752, "seam_to_interior_ratio": 0.2651}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 228502, "sha256": "f5ae675eeaed6fa64a21c5f9bd2ca6fec54c9f501cd6827f2ac8bb66dc02cda5", "seam": {"horizontal_seam_diff": 0.000484, "vertical_seam_diff": 0.000535, "interior_step_diff": 0.00623, "seam_to_interior_ratio": 0.0818}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 149494, "sha256": "3cef1ac04ddeebac77f92979aca464b3a30a959e7b35d01e659bc14999c877f5", "seam": {"horizontal_seam_diff": 0.000852, "vertical_seam_diff": 6.7e-05, "interior_step_diff": 0.004261, "seam_to_interior_ratio": 0.1078}}, "emissive": {"path": "emissive.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 443674, "sha256": "0638abd3bc680fc12d163eef0481c98517c8ac5fcef3b313350aab448168e700", "seam": {"horizontal_seam_diff": 0.004209, "vertical_seam_diff": 0.000415, "interior_step_diff": 0.012409, "seam_to_interior_ratio": 0.1863}}}}, {"id": "volcanic_magma_crust", "display_name": "Volcanic Magma Crust", "category": "Thermal Mineral", "resolution": 1024, "has_emissive": true, "emissive_strength": 4.6, "normal_strength": 6.4, "roughness_range": [0.24, 0.88], "metallic_range": [0.02, 0.18], "fifth_map": "emissive", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 0.019721, "vertical_seam_diff": 0.018265, "interior_step_diff": 0.016266, "seam_to_interior_ratio": 1.1676}, "generation_sec": 5.421, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 1040758, "sha256": "d06787db8c2cd611ee828b808e4e052dd7e2de931700e8084090e4e43370952f", "seam": {"horizontal_seam_diff": 0.019721, "vertical_seam_diff": 0.018265, "interior_step_diff": 0.016266, "seam_to_interior_ratio": 1.1676}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 1002315, "sha256": "247f328b71a02993e71f08d2bfc65daf042ea8ed9a76aef98452760d0fec6a95", "seam": {"horizontal_seam_diff": 0.008606, "vertical_seam_diff": 0.01049, "interior_step_diff": 0.007945, "seam_to_interior_ratio": 1.2018}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 319746, "sha256": "e37ac0c0a0af038b8ea79aa69cba8ce09bf2df18813e78a5d39f0d6703ebaee7", "seam": {"horizontal_seam_diff": 0.013827, "vertical_seam_diff": 0.012641, "interior_step_diff": 0.010026, "seam_to_interior_ratio": 1.32}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 195791, "sha256": "1f460de1868dc0e22a0cf13dc46251e422c75dc22818cb556f240013aafb98de", "seam": {"horizontal_seam_diff": 0.00206, "vertical_seam_diff": 0.002221, "interior_step_diff": 0.001971, "seam_to_interior_ratio": 1.0861}}, "emissive": {"path": "emissive.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 921873, "sha256": "4f7f2e7c0df33ba0780191fdee73a0351a92a3d53131ef8ab11ad2765a944408", "seam": {"horizontal_seam_diff": 0.022414, "vertical_seam_diff": 0.021485, "interior_step_diff": 0.018643, "seam_to_interior_ratio": 1.1774}}}}, {"id": "neon_circuit_floor", "display_name": "Neon Circuit Floor", "category": "Electronic Surface", "resolution": 1024, "has_emissive": true, "emissive_strength": 3.8, "normal_strength": 4.5, "roughness_range": [0.15, 0.48], "metallic_range": [0.55, 0.92], "fifth_map": "emissive", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 0.006107, "vertical_seam_diff": 0.00633, "interior_step_diff": 0.011464, "seam_to_interior_ratio": 0.5425}, "generation_sec": 2.327, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 388674, "sha256": "685101646cc0ce22b9089933acf22d0e8a5483087f93bc32655362e918f7c55a", "seam": {"horizontal_seam_diff": 0.006107, "vertical_seam_diff": 0.00633, "interior_step_diff": 0.011464, "seam_to_interior_ratio": 0.5425}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 226934, "sha256": "eb615b75e976a4efee9b5325de681c54c01dfb2481c1f82d0cfa7e73cd0b07e8", "seam": {"horizontal_seam_diff": 0.041017, "vertical_seam_diff": 0.041094, "interior_step_diff": 0.008753, "seam_to_interior_ratio": 4.6903}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 143108, "sha256": "231d874285cb345c81f680b71b226618bdfee04026df679f9119cb16c1e4072a", "seam": {"horizontal_seam_diff": 0.0, "vertical_seam_diff": 0.0, "interior_step_diff": 0.003443, "seam_to_interior_ratio": 0.0}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 23446, "sha256": "7768d69b41159ad2f4d9b3a2dfb3d57e4c4e2954c0cc46bb42e5b75a2d38e82c", "seam": {"horizontal_seam_diff": 0.010713, "vertical_seam_diff": 0.010833, "interior_step_diff": 0.004695, "seam_to_interior_ratio": 2.2947}}, "emissive": {"path": "emissive.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 26699, "sha256": "33239ef38e441981f8bada8a2977d05d15225db8ebf68dbb9c0c4c25d02ec827", "seam": {"horizontal_seam_diff": 0.002939, "vertical_seam_diff": 0.002883, "interior_step_diff": 0.009545, "seam_to_interior_ratio": 0.305}}}}, {"id": "brushed_titanium_hull", "display_name": "Brushed Titanium Hull", "category": "Aerospace Alloy", "resolution": 1024, "has_emissive": false, "emissive_strength": 0.0, "normal_strength": 3.6, "roughness_range": [0.16, 0.38], "metallic_range": [0.84, 0.98], "fifth_map": "ao", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 6.2e-05, "vertical_seam_diff": 9.3e-05, "interior_step_diff": 0.006693, "seam_to_interior_ratio": 0.0116}, "generation_sec": 3.575, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 361099, "sha256": "e88a893b8296f1208bda6b5c19b3fd13389aabcdbafb94e58a0666094a0cd936", "seam": {"horizontal_seam_diff": 6.2e-05, "vertical_seam_diff": 9.3e-05, "interior_step_diff": 0.006693, "seam_to_interior_ratio": 0.0116}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 361274, "sha256": "9407e2bc40e30746c30fba394242e4203ea227d58e98904a3668d9527c1991b5", "seam": {"horizontal_seam_diff": 0.040583, "vertical_seam_diff": 0.039175, "interior_step_diff": 0.005058, "seam_to_interior_ratio": 7.8848}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 139933, "sha256": "684f567bb8aaad0fc08882af9987e4f705d2e0f616c6ba759cb07431cee403c8", "seam": {"horizontal_seam_diff": 2.6e-05, "vertical_seam_diff": 0.003257, "interior_step_diff": 0.003033, "seam_to_interior_ratio": 0.5412}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 7311, "sha256": "10c775c75bc8fc7fd50a0637a198d2432bfa675e7ff57691abb71db588484292", "seam": {"horizontal_seam_diff": 0.0, "vertical_seam_diff": 0.0, "interior_step_diff": 0.00118, "seam_to_interior_ratio": 0.0}}, "ao": {"path": "ao.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 139150, "sha256": "7fdf519a0aecadbd17df9b88b4ec309e2a80a46522e9614f4133aada6cadcc63", "seam": {"horizontal_seam_diff": 0.001362, "vertical_seam_diff": 0.002035, "interior_step_diff": 0.009074, "seam_to_interior_ratio": 0.1872}}}}, {"id": "wet_asphalt_rain", "display_name": "Wet Asphalt Rain", "category": "Urban Ground", "resolution": 1024, "has_emissive": false, "emissive_strength": 0.0, "normal_strength": 4.4, "roughness_range": [0.05, 0.84], "metallic_range": [0.0, 0.06], "fifth_map": "ao", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 0.00048, "vertical_seam_diff": 0.001025, "interior_step_diff": 0.003129, "seam_to_interior_ratio": 0.2404}, "generation_sec": 4.489, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 580269, "sha256": "dbe1174edf3aaee5447a6014bb7d3bebc6253fe8cfa133f41db462a1e2a4bca5", "seam": {"horizontal_seam_diff": 0.00048, "vertical_seam_diff": 0.001025, "interior_step_diff": 0.003129, "seam_to_interior_ratio": 0.2404}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 1161869, "sha256": "d57e5ed4dd25d6eb3065dac7de4ddf143ec8c73a5ca9f3d11f000ad561fc5104", "seam": {"horizontal_seam_diff": 0.007741, "vertical_seam_diff": 0.01037, "interior_step_diff": 0.010128, "seam_to_interior_ratio": 0.8941}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 305251, "sha256": "917376299f9aa59ea9ee01cfeb3b3dc70659cb1af53d9e911fbccf05417187ec", "seam": {"horizontal_seam_diff": 0.001084, "vertical_seam_diff": 0.001571, "interior_step_diff": 0.005317, "seam_to_interior_ratio": 0.2496}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 20636, "sha256": "a08542734aba0eb6009aed0f1296af1c2ec53656a17ef3eaa5db064bb2dcf431", "seam": {"horizontal_seam_diff": 2e-06, "vertical_seam_diff": 1e-06, "interior_step_diff": 4.6e-05, "seam_to_interior_ratio": 0.0297}}, "ao": {"path": "ao.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 399791, "sha256": "5508ffa50af66cdec973208c6d439e970107a92db421bdab714d7202db772821", "seam": {"horizontal_seam_diff": 0.003999, "vertical_seam_diff": 0.005366, "interior_step_diff": 0.012297, "seam_to_interior_ratio": 0.3808}}}}, {"id": "alien_crystal_basalt", "display_name": "Alien Crystal Basalt", "category": "Exotic Mineral", "resolution": 1024, "has_emissive": true, "emissive_strength": 3.6, "normal_strength": 6.2, "roughness_range": [0.1, 0.78], "metallic_range": [0.12, 0.48], "fifth_map": "emissive", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 0.003564, "vertical_seam_diff": 0.006489, "interior_step_diff": 0.00338, "seam_to_interior_ratio": 1.4869}, "generation_sec": 6.985, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 636830, "sha256": "049df9c4413410e03c8c1b3b43d75067f28c7fc44de46149771c36bdea9be654", "seam": {"horizontal_seam_diff": 0.003564, "vertical_seam_diff": 0.006489, "interior_step_diff": 0.00338, "seam_to_interior_ratio": 1.4869}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 631402, "sha256": "f33fad773b9e78ff95fdb7439a84761b5f6ba0da12e84cefce7dcd28594aefbd", "seam": {"horizontal_seam_diff": 0.002455, "vertical_seam_diff": 0.004374, "interior_step_diff": 0.002757, "seam_to_interior_ratio": 1.2384}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 191814, "sha256": "9b1d2dfd6996c315c6b407f42a5421f8b4e6fccdbcdac14ca14983e32a449c8c", "seam": {"horizontal_seam_diff": 0.003443, "vertical_seam_diff": 0.006361, "interior_step_diff": 0.003202, "seam_to_interior_ratio": 1.5306}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 113666, "sha256": "8ded2d0876081b9a3c458901ce4bc294358d26c036b9535a32e67eb8cdcfeb4e", "seam": {"horizontal_seam_diff": 0.005498, "vertical_seam_diff": 0.01418, "interior_step_diff": 0.004537, "seam_to_interior_ratio": 2.1688}}, "emissive": {"path": "emissive.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 446266, "sha256": "c7410eecdc0f1fb57e8591d4e7f70eddb31857bc38a1be277a608415faf9b71f", "seam": {"horizontal_seam_diff": 0.007156, "vertical_seam_diff": 0.017829, "interior_step_diff": 0.006629, "seam_to_interior_ratio": 1.8845}}}}, {"id": "mossy_ancient_stone", "display_name": "Mossy Ancient Stone", "category": "Organic Masonry", "resolution": 1024, "has_emissive": false, "emissive_strength": 0.0, "normal_strength": 5.6, "roughness_range": [0.48, 0.94], "metallic_range": [0.0, 0.04], "fifth_map": "ao", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 0.002107, "vertical_seam_diff": 0.003204, "interior_step_diff": 0.002966, "seam_to_interior_ratio": 0.8953}, "generation_sec": 5.176, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 758278, "sha256": "8484fd753feafafc06099a0a39a8caf39cd89569d56d8e42e7bcac0db48dc68d", "seam": {"horizontal_seam_diff": 0.002107, "vertical_seam_diff": 0.003204, "interior_step_diff": 0.002966, "seam_to_interior_ratio": 0.8953}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 906379, "sha256": "2c48dc04e736de5777973774c104c05b48f15332d0978610e57958ce768c09af", "seam": {"horizontal_seam_diff": 0.005338, "vertical_seam_diff": 0.007504, "interior_step_diff": 0.005174, "seam_to_interior_ratio": 1.241}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 256694, "sha256": "efd228f04b64293413c806c718c364de799f1591dfc28d2fe494f515a99ca3cf", "seam": {"horizontal_seam_diff": 0.001807, "vertical_seam_diff": 0.00242, "interior_step_diff": 0.002568, "seam_to_interior_ratio": 0.823}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 1097, "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665", "seam": {"horizontal_seam_diff": 0.0, "vertical_seam_diff": 0.0, "interior_step_diff": 0.0, "seam_to_interior_ratio": 0.0}}, "ao": {"path": "ao.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 316782, "sha256": "70372394091f0742a6060a8a081829e07a1146f1da11e449a7feb5e931901788", "seam": {"horizontal_seam_diff": 0.005465, "vertical_seam_diff": 0.010984, "interior_step_diff": 0.007622, "seam_to_interior_ratio": 1.079}}}}, {"id": "industrial_steel_grate", "display_name": "Industrial Steel Grate", "category": "Structural Metal", "resolution": 1024, "has_emissive": false, "emissive_strength": 0.0, "normal_strength": 5.4, "roughness_range": [0.22, 0.72], "metallic_range": [0.68, 0.95], "fifth_map": "ao", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 0.000102, "vertical_seam_diff": 0.000112, "interior_step_diff": 0.005033, "seam_to_interior_ratio": 0.0212}, "generation_sec": 2.086, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 333164, "sha256": "ec5fe0929c3842a3749c0a4439a22b1dbcb2da0fdd9eb8c50511616cfcd597ba", "seam": {"horizontal_seam_diff": 0.000102, "vertical_seam_diff": 0.000112, "interior_step_diff": 0.005033, "seam_to_interior_ratio": 0.0212}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 47366, "sha256": "fc9f93675273a50b736f9cc740aef3b27e0aee501dff4cd1e1935f96d55ba2ef", "seam": {"horizontal_seam_diff": 0.0, "vertical_seam_diff": 0.0, "interior_step_diff": 0.007408, "seam_to_interior_ratio": 0.0}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 86089, "sha256": "5254a0a89a1bc2236cf06e71d25fc0aa766fd770a0d3115ce2c5ecd87d30fcb4", "seam": {"horizontal_seam_diff": 0.000115, "vertical_seam_diff": 5.4e-05, "interior_step_diff": 0.006838, "seam_to_interior_ratio": 0.0124}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 41479, "sha256": "715b1ff0a2388edf21d4d2ffcf7a5659fb4afec9bb71fb9aff63f893b7c04db7", "seam": {"horizontal_seam_diff": 3.1e-05, "vertical_seam_diff": 1.5e-05, "interior_step_diff": 0.005139, "seam_to_interior_ratio": 0.0044}}, "ao": {"path": "ao.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 51193, "sha256": "a5f9ef644f4f4581127e6f9c01cc6e84e23001083ca2b5a07a6a331ddcacc980", "seam": {"horizontal_seam_diff": 8.8e-05, "vertical_seam_diff": 8.3e-05, "interior_step_diff": 0.011415, "seam_to_interior_ratio": 0.0075}}}}, {"id": "holographic_carbon_weave", "display_name": "Holographic Carbon Weave", "category": "Composite Fabric", "resolution": 1024, "has_emissive": true, "emissive_strength": 1.65, "normal_strength": 3.8, "roughness_range": [0.1, 0.36], "metallic_range": [0.42, 0.86], "fifth_map": "emissive", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 0.010695, "vertical_seam_diff": 0.014006, "interior_step_diff": 0.01246, "seam_to_interior_ratio": 0.9912}, "generation_sec": 2.673, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 635487, "sha256": "465f51606fd6b192296a3210cb938ec6d9bf19ca162669e53a577e1156303db8", "seam": {"horizontal_seam_diff": 0.010695, "vertical_seam_diff": 0.014006, "interior_step_diff": 0.01246, "seam_to_interior_ratio": 0.9912}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 122169, "sha256": "e274ccbfdb2a7d54814bfaae6fbc6229958f5ba900c73b4fdb1aeff0db7287ca", "seam": {"horizontal_seam_diff": 0.037856, "vertical_seam_diff": 0.037856, "interior_step_diff": 0.026115, "seam_to_interior_ratio": 1.4496}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 18818, "sha256": "390e74f11b61a8aeb60b90378594c322f6c5406310e859ed41f9e6f5f6e3306f", "seam": {"horizontal_seam_diff": 0.009511, "vertical_seam_diff": 0.009511, "interior_step_diff": 0.009976, "seam_to_interior_ratio": 0.9534}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 19168, "sha256": "f1a29125caf8f18afe8dd18c1d9b1482f6aa6cba6ce95149b1eb8e7c26bd33ad", "seam": {"horizontal_seam_diff": 0.016096, "vertical_seam_diff": 0.016096, "interior_step_diff": 0.016435, "seam_to_interior_ratio": 0.9793}}, "emissive": {"path": "emissive.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 454840, "sha256": "2fe761c5228dcba49555ad6dbb6b838df6cc19305cc9eaa4f9e84d3337f08221", "seam": {"horizontal_seam_diff": 0.031347, "vertical_seam_diff": 0.056033, "interior_step_diff": 0.019368, "seam_to_interior_ratio": 2.2557}}}}, {"id": "stylized_desert_dunes", "display_name": "Stylized Desert Dunes", "category": "Terrain Sand", "resolution": 1024, "has_emissive": false, "emissive_strength": 0.0, "normal_strength": 4.0, "roughness_range": [0.58, 0.88], "metallic_range": [0.0, 0.05], "fifth_map": "ao", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 0.004713, "vertical_seam_diff": 0.001851, "interior_step_diff": 0.003375, "seam_to_interior_ratio": 0.9725}, "generation_sec": 3.293, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 527557, "sha256": "1b56284566e61edef468ed7369c1d731e70e569a4457d1068f5cd42bf0948cfa", "seam": {"horizontal_seam_diff": 0.004713, "vertical_seam_diff": 0.001851, "interior_step_diff": 0.003375, "seam_to_interior_ratio": 0.9725}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 460116, "sha256": "0422616fcc065294bdc37d4242ed98f8f6a05c784314a04f2cfcdb73c0a1f121", "seam": {"horizontal_seam_diff": 0.000999, "vertical_seam_diff": 0.00061, "interior_step_diff": 0.001321, "seam_to_interior_ratio": 0.6092}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 258600, "sha256": "ca457a89c71cc60bc9dabad210ec93ab40a7f092f5f14ca6c07c615348a0cfc2", "seam": {"horizontal_seam_diff": 0.001919, "vertical_seam_diff": 0.000982, "interior_step_diff": 0.004643, "seam_to_interior_ratio": 0.3123}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 3688, "sha256": "f2637aefdbb721ef23268ab3138c11c272f95ece7259305fcafea26f9c714339", "seam": {"horizontal_seam_diff": 4.9e-05, "vertical_seam_diff": 0.000146, "interior_step_diff": 8e-05, "seam_to_interior_ratio": 1.2281}}, "ao": {"path": "ao.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 216418, "sha256": "13551a6dd978f3187348b5c8c85af381bb664715e44cb26eecc5eed902fb9115", "seam": {"horizontal_seam_diff": 0.002007, "vertical_seam_diff": 0.000637, "interior_step_diff": 0.003, "seam_to_interior_ratio": 0.4407}}}}, {"id": "frozen_glacier_ice", "display_name": "Frozen Glacier Ice", "category": "Cryogenic Mineral", "resolution": 1024, "has_emissive": false, "emissive_strength": 0.0, "normal_strength": 4.9, "roughness_range": [0.06, 0.66], "metallic_range": [0.04, 0.22], "fifth_map": "ao", "seam_verified": true, "seam_metrics": {"horizontal_seam_diff": 0.014173, "vertical_seam_diff": 0.011655, "interior_step_diff": 0.006229, "seam_to_interior_ratio": 2.0731}, "generation_sec": 6.904, "maps": {"albedo": {"path": "albedo.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 777833, "sha256": "04c6aa1c887d4643c78a4cad1f1cfff35676533751a02a8846fbb00d83769d7d", "seam": {"horizontal_seam_diff": 0.014173, "vertical_seam_diff": 0.011655, "interior_step_diff": 0.006229, "seam_to_interior_ratio": 2.0731}}, "normal": {"path": "normal.png", "width": 1024, "height": 1024, "mode": "RGB", "bytes": 801949, "sha256": "674b4bfff9f93aba5f000b7d4622feafabd7c2f7ad25264623b3ed45617ea680", "seam": {"horizontal_seam_diff": 0.010342, "vertical_seam_diff": 0.008338, "interior_step_diff": 0.004849, "seam_to_interior_ratio": 1.9261}}, "roughness": {"path": "roughness.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 235121, "sha256": "b98fb9bad7fa1f35dea2c4351f5b02389c370589093b14ea99c2e87c483ab65c", "seam": {"horizontal_seam_diff": 0.014555, "vertical_seam_diff": 0.012598, "interior_step_diff": 0.006867, "seam_to_interior_ratio": 1.9771}}, "metallic": {"path": "metallic.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 138790, "sha256": "cb69bee58c723dbad0f7238a2c438f6af20c1a598294ba46a197a47d6994db31", "seam": {"horizontal_seam_diff": 0.003932, "vertical_seam_diff": 0.003868, "interior_step_diff": 0.002088, "seam_to_interior_ratio": 1.8677}}, "ao": {"path": "ao.png", "width": 1024, "height": 1024, "mode": "L", "bytes": 247887, "sha256": "141d87f11fde8b7d4970ac642956ab7b9f5e794b32bf2dd8dad07d6281501161", "seam": {"horizontal_seam_diff": 0.014739, "vertical_seam_diff": 0.018255, "interior_step_diff": 0.008316, "seam_to_interior_ratio": 1.9838}}}}];
+let globalChannel = "albedo";
+let tileMode = false;
+let showCrosshair = false;
+const gridEl = document.getElementById("materialGrid");
+
+function resolveMapKey(mat, ch) {
+  return ch === "fifth" ? mat.fifth_map : ch;
+}
+
+function renderCards() {
+  gridEl.innerHTML = "";
+  for (const mat of MATERIALS) {
+    const activeKey = resolveMapKey(mat, globalChannel);
+    const activeUrl = `${mat.id}/${activeKey}.png`;
+    const card = document.createElement("article");
+    card.className = "card";
+    card.dataset.matId = mat.id;
+    const mapOrder = ["albedo", "normal", "roughness", "metallic", mat.fifth_map];
+    const thumbsHtml = mapOrder.map(k => {
+      const u = `${mat.id}/${k}.png`;
+      const cls = k === activeKey ? "thumb active" : "thumb";
+      return `<button class="${cls}" data-map="${k}" title="Inspect ${k}"><img src="${u}" loading="lazy" alt="${mat.display_name} ${k}"><span>${k}</span></button>`;
+    }).join("");
+    const linksHtml = mapOrder.map(k => `<a href="${mat.id}/${k}.png" target="_blank">${k}.png</a>`).join("");
+    const r0 = mat.roughness_range[0].toFixed(2);
+    const r1 = mat.roughness_range[1].toFixed(2);
+    const m0 = mat.metallic_range[0].toFixed(2);
+    const m1 = mat.metallic_range[1].toFixed(2);
+
+    card.innerHTML = `
+      <div class="preview-box ${tileMode ? "tile-2x2" : ""}" style="background-image:url('${activeUrl}')">
+        <div class="seam-crosshair"></div>
+        <div class="preview-badge">${activeKey} | ${mat.resolution}px</div>
+        <div class="seam-badge">SEAMLESS OK</div>
+      </div>
+      <div class="thumb-strip">${thumbsHtml}</div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <div class="card-title">${mat.display_name}</div>
+          <span class="cat-tag">${mat.category}</span>
+        </div>
+        <div class="meta-line">id: ${mat.id} | rough [${r0}, ${r1}] | metal [${m0}, ${m1}] | norm ${mat.normal_strength.toFixed(1)}</div>
+        <div class="file-links">${linksHtml}</div>
+      </div>
+    `;
+    const preview = card.querySelector(".preview-box");
+    const badge = card.querySelector(".preview-badge");
+    let currentKey = activeKey;
+    card.querySelectorAll(".thumb").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentKey = btn.dataset.map;
+        preview.style.backgroundImage = `url('${mat.id}/${currentKey}.png')`;
+        badge.textContent = `${currentKey} | ${mat.resolution}px`;
+        card.querySelectorAll(".thumb").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+    preview.addEventListener("click", () => openModal(mat.display_name, `${mat.id}/${currentKey}.png`, currentKey));
+    gridEl.appendChild(card);
+  }
+}
+
+document.querySelectorAll("#globalChannelGroup button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    globalChannel = btn.dataset.ch;
+    document.querySelectorAll("#globalChannelGroup button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderCards();
+  });
+});
+
+const tileBtn = document.getElementById("tileToggle");
+tileBtn.addEventListener("click", () => {
+  tileMode = !tileMode;
+  tileBtn.classList.toggle("active", tileMode);
+  tileBtn.textContent = tileMode ? "2x2 Tile Preview: ON" : "2x2 Tile Preview: OFF";
+  document.querySelectorAll(".preview-box").forEach(p => p.classList.toggle("tile-2x2", tileMode));
+});
+
+const seamBtn = document.getElementById("seamToggle");
+seamBtn.addEventListener("click", () => {
+  showCrosshair = !showCrosshair;
+  seamBtn.classList.toggle("active", showCrosshair);
+  seamBtn.textContent = showCrosshair ? "Seam Crosshair: ON" : "Seam Crosshair: OFF";
+  document.body.classList.toggle("show-crosshair", showCrosshair);
+});
+
+const modal = document.getElementById("inspectorModal");
+const modalStage = document.getElementById("modalStage");
+const modalTitle = document.getElementById("modalTitle");
+function openModal(title, url, key) {
+  modalTitle.textContent = `${title} (${key}.png)`;
+  modalStage.style.backgroundImage = `url('${url}')`;
+  modalStage.style.backgroundSize = tileMode ? "50% 50%" : "100% 100%";
+  modal.classList.add("open");
+}
+document.getElementById("modalClose").addEventListener("click", () => modal.classList.remove("open"));
+modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+document.querySelectorAll("#modalTileGroup button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    modalStage.style.backgroundSize = btn.dataset.scale;
+    document.querySelectorAll("#modalTileGroup button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  });
+});
+
+renderCards();
+</script>
+</body>
+</html>

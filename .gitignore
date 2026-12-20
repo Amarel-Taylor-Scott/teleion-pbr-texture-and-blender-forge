@@ -1,0 +1,47 @@
+# Build outputs and binaries
+target/
+build/
+dist/
+*.o
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Heavy media and 3D binary blobs (keep git free of multi-MB binary artifacts)
+*.mp4
+*.webm
+*.mov
+*.avi
+*.mkv
+*.wav
+*.glb
+*.blend
+*.blend1
+recordings/
+
+# Python and Node caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+node_modules/
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Local environment secrets
+.env
+.env.*
+!.env.example

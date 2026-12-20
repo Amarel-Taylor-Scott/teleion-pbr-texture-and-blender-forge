@@ -1,0 +1,2693 @@
+{
+  "schema_id": "urn:teleion:grid:interactive_capture_and_audio:v1",
+  "grid_id": "interactive_simulation_capture_grid_v1",
+  "generation": 1,
+  "ledger_state": "verified",
+  "ledger_transitions": [
+    "represented",
+    "applicable",
+    "proposed",
+    "dispatched",
+    "evaluated",
+    "verified"
+  ],
+  "boundary_auto_expansion": {
+    "enabled": true,
+    "expansion_factor": 1.5,
+    "saturation_tolerance": 0.05
+  },
+  "constraints": [
+    {
+      "id": "landscape_viewport_aspect",
+      "left": "viewport_width",
+      "operator": ">",
+      "right": "viewport_height"
+    },
+    {
+      "id": "portrait_vertical_aspect",
+      "left": "vertical_height",
+      "operator": ">",
+      "right": "vertical_width"
+    },
+    {
+      "id": "duration_covers_screenshots",
+      "left": "record_duration_sec",
+      "operator": ">=",
+      "right": "screenshot_sample_count"
+    },
+    {
+      "id": "center_fits_vertical_width",
+      "left": "vertical_center_width",
+      "operator": "<=",
+      "right": "vertical_width"
+    },
+    {
+      "id": "snare_bandpass_ordered",
+      "left": "snare_bandpass_high_hz",
+      "operator": ">",
+      "right": "snare_bandpass_low_hz"
+    },
+    {
+      "id": "kick_pitch_descending",
+      "left": "kick_start_hz",
+      "operator": ">",
+      "right": "kick_end_hz"
+    },
+    {
+      "id": "intensity_bounds_ordered",
+      "left": "max_intensity",
+      "operator": ">",
+      "right": "min_intensity"
+    }
+  ],
+  "parameters": {
+    "viewport_width": {
+      "type": "integer_range",
+      "value": 1280,
+      "low": 640,
+      "high": 3840,
+      "unit": "px",
+      "description": "Primary capture viewport width"
+    },
+    "viewport_height": {
+      "type": "integer_range",
+      "value": 720,
+      "low": 360,
+      "high": 2160,
+      "unit": "px",
+      "description": "Primary capture viewport height"
+    },
+    "capture_fps": {
+      "type": "integer_range",
+      "value": 60,
+      "low": 15,
+      "high": 120,
+      "unit": "fps",
+      "description": "Canvas captureStream and master 16x9 target frame rate"
+    },
+    "record_duration_sec": {
+      "type": "float_range",
+      "value": 22.0,
+      "low": 3.0,
+      "high": 300.0,
+      "unit": "sec",
+      "description": "Default autopilot recording duration per target"
+    },
+    "video_bitrate_bps": {
+      "type": "integer_range",
+      "value": 10000000,
+      "low": 1000000,
+      "high": 50000000,
+      "unit": "bps",
+      "description": "MediaRecorder target video bitrate"
+    },
+    "ffmpeg_crf": {
+      "type": "integer_range",
+      "value": 18,
+      "low": 10,
+      "high": 35,
+      "unit": "crf",
+      "description": "H.264 constant rate factor for master and vertical MP4 encodes"
+    },
+    "ffmpeg_preset": {
+      "type": "choice",
+      "value": "medium",
+      "choices": [
+        "ultrafast",
+        "veryfast",
+        "fast",
+        "medium",
+        "slow"
+      ],
+      "unit": "preset",
+      "description": "libx264 encoder speed-quality preset"
+    },
+    "vertical_width": {
+      "type": "integer_range",
+      "value": 1080,
+      "low": 540,
+      "high": 2160,
+      "unit": "px",
+      "description": "Vertical 9x16 output width"
+    },
+    "vertical_height": {
+      "type": "integer_range",
+      "value": 1920,
+      "low": 960,
+      "high": 3840,
+      "unit": "px",
+      "description": "Vertical 9x16 output height"
+    },
+    "vertical_fps": {
+      "type": "integer_range",
+      "value": 30,
+      "low": 15,
+      "high": 60,
+      "unit": "fps",
+      "description": "Vertical 9x16 output frame rate"
+    },
+    "vertical_center_width": {
+      "type": "integer_range",
+      "value": 1080,
+      "low": 540,
+      "high": 2160,
+      "unit": "px",
+      "description": "Sharp center gameplay window width in vertical cut"
+    },
+    "vertical_center_height": {
+      "type": "integer_range",
+      "value": 608,
+      "low": 304,
+      "high": 1216,
+      "unit": "px",
+      "description": "Sharp center gameplay window height in vertical cut"
+    },
+    "vertical_bg_blur_sigma": {
+      "type": "float_range",
+      "value": 24.0,
+      "low": 4.0,
+      "high": 80.0,
+      "unit": "sigma",
+      "description": "Gaussian blur sigma for vertical background fill"
+    },
+    "vertical_bg_brightness": {
+      "type": "float_range",
+      "value": -0.22,
+      "low": -0.65,
+      "high": 0.0,
+      "unit": "eq",
+      "description": "Brightness attenuation for blurred vertical background"
+    },
+    "vertical_bg_saturation": {
+      "type": "float_range",
+      "value": 1.25,
+      "low": 0.5,
+      "high": 2.0,
+      "unit": "eq",
+      "description": "Saturation boost for blurred vertical background"
+    },
+    "vertical_border_px": {
+      "type": "integer_range",
+      "value": 4,
+      "low": 2,
+      "high": 16,
+      "unit": "px",
+      "description": "Accent border thickness around vertical gameplay window"
+    },
+    "vertical_title_font_size": {
+      "type": "integer_range",
+      "value": 58,
+      "low": 24,
+      "high": 120,
+      "unit": "px",
+      "description": "Top title font size on vertical overlay"
+    },
+    "vertical_subtitle_font_size": {
+      "type": "integer_range",
+      "value": 28,
+      "low": 14,
+      "high": 72,
+      "unit": "px",
+      "description": "Top subtitle font size on vertical overlay"
+    },
+    "vertical_badge_font_size": {
+      "type": "integer_range",
+      "value": 26,
+      "low": 14,
+      "high": 64,
+      "unit": "px",
+      "description": "Bottom engine badge font size on vertical overlay"
+    },
+    "vertical_footer_font_size": {
+      "type": "integer_range",
+      "value": 22,
+      "low": 12,
+      "high": 48,
+      "unit": "px",
+      "description": "Bottom footer callout font size on vertical overlay"
+    },
+    "vertical_top_title_y": {
+      "type": "integer_range",
+      "value": 220,
+      "low": 60,
+      "high": 440,
+      "unit": "px",
+      "description": "Vertical Y coordinate of top title text"
+    },
+    "vertical_top_subtitle_y": {
+      "type": "integer_range",
+      "value": 302,
+      "low": 100,
+      "high": 520,
+      "unit": "px",
+      "description": "Vertical Y coordinate of top subtitle text"
+    },
+    "vertical_divider_width": {
+      "type": "integer_range",
+      "value": 240,
+      "low": 60,
+      "high": 640,
+      "unit": "px",
+      "description": "Width of accent divider rule below header"
+    },
+    "vertical_divider_height": {
+      "type": "integer_range",
+      "value": 4,
+      "low": 2,
+      "high": 12,
+      "unit": "px",
+      "description": "Height of accent divider rule below header"
+    },
+    "vertical_divider_y": {
+      "type": "integer_range",
+      "value": 362,
+      "low": 120,
+      "high": 580,
+      "unit": "px",
+      "description": "Vertical Y coordinate of accent divider rule"
+    },
+    "vertical_bottom_callout_y": {
+      "type": "integer_range",
+      "value": 1520,
+      "low": 1300,
+      "high": 1760,
+      "unit": "px",
+      "description": "Vertical Y coordinate of bottom engine pill"
+    },
+    "vertical_bottom_footer_y": {
+      "type": "integer_range",
+      "value": 1612,
+      "low": 1380,
+      "high": 1860,
+      "unit": "px",
+      "description": "Vertical Y coordinate of bottom live callout line"
+    },
+    "vertical_pill_padding_x": {
+      "type": "integer_range",
+      "value": 36,
+      "low": 8,
+      "high": 100,
+      "unit": "px",
+      "description": "Horizontal inner padding of callout pill"
+    },
+    "vertical_pill_padding_y": {
+      "type": "integer_range",
+      "value": 16,
+      "low": 4,
+      "high": 60,
+      "unit": "px",
+      "description": "Vertical inner padding of callout pill"
+    },
+    "vertical_pill_radius": {
+      "type": "integer_range",
+      "value": 22,
+      "low": 4,
+      "high": 64,
+      "unit": "px",
+      "description": "Corner radius of callout pill"
+    },
+    "vertical_panel_alpha": {
+      "type": "integer_range",
+      "value": 192,
+      "low": 0,
+      "high": 255,
+      "unit": "alpha",
+      "description": "Opacity of dark callout backing panels"
+    },
+    "vertical_accent_alpha": {
+      "type": "integer_range",
+      "value": 235,
+      "low": 0,
+      "high": 255,
+      "unit": "alpha",
+      "description": "Opacity of accent borders and rules"
+    },
+    "vertical_text_alpha": {
+      "type": "integer_range",
+      "value": 255,
+      "low": 128,
+      "high": 255,
+      "unit": "alpha",
+      "description": "Opacity of primary title text"
+    },
+    "vertical_subtext_alpha": {
+      "type": "integer_range",
+      "value": 215,
+      "low": 100,
+      "high": 255,
+      "unit": "alpha",
+      "description": "Opacity of secondary subtitle and footer text"
+    },
+    "vertical_shadow_offset_px": {
+      "type": "integer_range",
+      "value": 3,
+      "low": 1,
+      "high": 12,
+      "unit": "px",
+      "description": "Drop shadow pixel offset for vertical typography"
+    },
+    "vertical_shadow_alpha": {
+      "type": "integer_range",
+      "value": 180,
+      "low": 0,
+      "high": 255,
+      "unit": "alpha",
+      "description": "Opacity of typography drop shadow"
+    },
+    "color_channel_max": {
+      "type": "integer_range",
+      "value": 255,
+      "low": 255,
+      "high": 255,
+      "unit": "u8",
+      "description": "Maximum 8-bit color channel intensity"
+    },
+    "rgb_dark_panel_r": {
+      "type": "integer_range",
+      "value": 10,
+      "low": 0,
+      "high": 255,
+      "unit": "u8",
+      "description": "Dark overlay panel red channel"
+    },
+    "rgb_dark_panel_g": {
+      "type": "integer_range",
+      "value": 14,
+      "low": 0,
+      "high": 255,
+      "unit": "u8",
+      "description": "Dark overlay panel green channel"
+    },
+    "rgb_dark_panel_b": {
+      "type": "integer_range",
+      "value": 26,
+      "low": 0,
+      "high": 255,
+      "unit": "u8",
+      "description": "Dark overlay panel blue channel"
+    },
+    "screenshot_sample_count": {
+      "type": "integer_range",
+      "value": 4,
+      "low": 1,
+      "high": 20,
+      "unit": "count",
+      "description": "Number of evenly spaced PNG screenshots captured per target"
+    },
+    "screenshot_pad_width": {
+      "type": "integer_range",
+      "value": 2,
+      "low": 2,
+      "high": 6,
+      "unit": "digits",
+      "description": "Zero-pad width for sequential screenshot filenames"
+    },
+    "warmup_delay_ms": {
+      "type": "integer_range",
+      "value": 1200,
+      "low": 100,
+      "high": 15000,
+      "unit": "ms",
+      "description": "Delay after runtime handle ready before starting capture"
+    },
+    "http_port": {
+      "type": "integer_range",
+      "value": 18765,
+      "low": 1024,
+      "high": 65535,
+      "unit": "port",
+      "description": "Preferred local HTTP server port"
+    },
+    "page_load_timeout_ms": {
+      "type": "integer_range",
+      "value": 30000,
+      "low": 5000,
+      "high": 120000,
+      "unit": "ms",
+      "description": "Maximum navigation timeout per target page"
+    },
+    "canvas_ready_timeout_ms": {
+      "type": "integer_range",
+      "value": 15000,
+      "low": 1000,
+      "high": 60000,
+      "unit": "ms",
+      "description": "Maximum wait for global runtime handle and capture canvas"
+    },
+    "canvas_poll_step_ms": {
+      "type": "integer_range",
+      "value": 150,
+      "low": 25,
+      "high": 2000,
+      "unit": "ms",
+      "description": "Polling step while waiting for capture canvas readiness"
+    },
+    "telemetry_poll_interval_ms": {
+      "type": "integer_range",
+      "value": 500,
+      "low": 50,
+      "high": 5000,
+      "unit": "ms",
+      "description": "Interval between telemetry snapshots during capture"
+    },
+    "media_recorder_timeslice_ms": {
+      "type": "integer_range",
+      "value": 500,
+      "low": 100,
+      "high": 5000,
+      "unit": "ms",
+      "description": "MediaRecorder dataavailable chunk interval"
+    },
+    "post_stop_grace_ms": {
+      "type": "integer_range",
+      "value": 350,
+      "low": 50,
+      "high": 5000,
+      "unit": "ms",
+      "description": "Grace wait after recorder stop before finalizing transfer"
+    },
+    "transfer_chunk_bytes": {
+      "type": "integer_range",
+      "value": 1048576,
+      "low": 65536,
+      "high": 16777216,
+      "unit": "bytes",
+      "description": "Chunk size for fallback blob-to-disk transfer"
+    },
+    "subprocess_timeout_sec": {
+      "type": "integer_range",
+      "value": 240,
+      "low": 30,
+      "high": 1800,
+      "unit": "sec",
+      "description": "Timeout for FFmpeg and FFprobe subprocess invocations"
+    },
+    "min_valid_frames": {
+      "type": "integer_range",
+      "value": 10,
+      "low": 1,
+      "high": 1000,
+      "unit": "frames",
+      "description": "Minimum rendered frames required to pass playtest verification"
+    },
+    "min_duration_ratio": {
+      "type": "float_range",
+      "value": 0.5,
+      "low": 0.1,
+      "high": 0.99,
+      "unit": "ratio",
+      "description": "Minimum probed duration ratio relative to target recording duration"
+    },
+    "ffmpeg_mux_extra_tail_sec": {
+      "type": "float_range",
+      "value": 0.35,
+      "low": 0.0,
+      "high": 3.0,
+      "unit": "sec",
+      "description": "Additional audio synthesis pad so muxed shortest stream never clips audio early"
+    },
+    "seed": {
+      "type": "integer_range",
+      "value": 42,
+      "low": 0,
+      "high": 2147483647,
+      "unit": "seed",
+      "description": "Deterministic simulation autopilot seed"
+    },
+    "audio_sample_rate_hz": {
+      "type": "integer_range",
+      "value": 48000,
+      "low": 22050,
+      "high": 96000,
+      "unit": "hz",
+      "description": "Procedural WAV output sample rate"
+    },
+    "audio_bitrate_kbps": {
+      "type": "integer_range",
+      "value": 192,
+      "low": 96,
+      "high": 320,
+      "unit": "kbps",
+      "description": "AAC mux audio bitrate"
+    },
+    "audio_channels": {
+      "type": "integer_range",
+      "value": 2,
+      "low": 1,
+      "high": 2,
+      "unit": "channels",
+      "description": "Output stereo audio channel count"
+    },
+    "audio_sample_width_bytes": {
+      "type": "integer_range",
+      "value": 2,
+      "low": 2,
+      "high": 2,
+      "unit": "bytes",
+      "description": "PCM sample width in bytes (16-bit)"
+    },
+    "pcm_int16_max": {
+      "type": "integer_range",
+      "value": 32767,
+      "low": 16384,
+      "high": 32767,
+      "unit": "int16",
+      "description": "Full-scale signed 16-bit PCM magnitude"
+    },
+    "master_target_peak": {
+      "type": "float_range",
+      "value": 0.88,
+      "low": 0.3,
+      "high": 0.98,
+      "unit": "linear",
+      "description": "Target peak normalization ceiling below full scale"
+    },
+    "master_drive": {
+      "type": "float_range",
+      "value": 1.35,
+      "low": 0.5,
+      "high": 3.0,
+      "unit": "gain",
+      "description": "Soft-limiter hyperbolic tangent saturation drive"
+    },
+    "master_fade_in_sec": {
+      "type": "float_range",
+      "value": 0.08,
+      "low": 0.01,
+      "high": 2.0,
+      "unit": "sec",
+      "description": "Master buffer fade-in ramp duration"
+    },
+    "master_fade_out_sec": {
+      "type": "float_range",
+      "value": 0.45,
+      "low": 0.05,
+      "high": 3.0,
+      "unit": "sec",
+      "description": "Master buffer fade-out ramp duration"
+    },
+    "default_bpm": {
+      "type": "float_range",
+      "value": 128.0,
+      "low": 60.0,
+      "high": 200.0,
+      "unit": "bpm",
+      "description": "Fallback musical tempo when target profile omits bpm"
+    },
+    "default_root_midi": {
+      "type": "integer_range",
+      "value": 45,
+      "low": 24,
+      "high": 72,
+      "unit": "midi",
+      "description": "Fallback MIDI root note for procedural score"
+    },
+    "midi_a4_note": {
+      "type": "float_range",
+      "value": 69.0,
+      "low": 69.0,
+      "high": 69.0,
+      "unit": "midi",
+      "description": "Reference MIDI note number for A4 concert pitch"
+    },
+    "midi_a4_hz": {
+      "type": "float_range",
+      "value": 440.0,
+      "low": 415.0,
+      "high": 466.0,
+      "unit": "hz",
+      "description": "Concert pitch reference frequency for A4"
+    },
+    "semitones_per_octave": {
+      "type": "float_range",
+      "value": 12.0,
+      "low": 12.0,
+      "high": 12.0,
+      "unit": "semitones",
+      "description": "Equal-temperament semitones per octave"
+    },
+    "octave_ratio": {
+      "type": "float_range",
+      "value": 2.0,
+      "low": 2.0,
+      "high": 2.0,
+      "unit": "ratio",
+      "description": "Frequency ratio of one musical octave"
+    },
+    "cents_per_octave": {
+      "type": "float_range",
+      "value": 1200.0,
+      "low": 1200.0,
+      "high": 1200.0,
+      "unit": "cents",
+      "description": "Equal-temperament cents per octave"
+    },
+    "beats_per_bar": {
+      "type": "integer_range",
+      "value": 4,
+      "low": 2,
+      "high": 8,
+      "unit": "beats",
+      "description": "Musical beats per bar"
+    },
+    "subdivisions_per_beat": {
+      "type": "integer_range",
+      "value": 4,
+      "low": 2,
+      "high": 8,
+      "unit": "steps",
+      "description": "Sixteenth-note subdivisions per beat"
+    },
+    "sec_per_minute": {
+      "type": "float_range",
+      "value": 60.0,
+      "low": 60.0,
+      "high": 60.0,
+      "unit": "sec",
+      "description": "Seconds per minute unit conversion"
+    },
+    "music_bed_gain": {
+      "type": "float_range",
+      "value": 0.46,
+      "low": 0.05,
+      "high": 0.9,
+      "unit": "gain",
+      "description": "Overall musical backing bed mix gain"
+    },
+    "arp_gain": {
+      "type": "float_range",
+      "value": 0.28,
+      "low": 0.0,
+      "high": 0.9,
+      "unit": "gain",
+      "description": "Synthwave arpeggio voice gain"
+    },
+    "sub_bass_gain": {
+      "type": "float_range",
+      "value": 0.4,
+      "low": 0.0,
+      "high": 0.9,
+      "unit": "gain",
+      "description": "Sub-bass pulse voice gain"
+    },
+    "pad_gain": {
+      "type": "float_range",
+      "value": 0.18,
+      "low": 0.0,
+      "high": 0.9,
+      "unit": "gain",
+      "description": "Harmonic synth pad bed gain"
+    },
+    "kick_gain": {
+      "type": "float_range",
+      "value": 0.58,
+      "low": 0.0,
+      "high": 1.0,
+      "unit": "gain",
+      "description": "Kick drum bus gain"
+    },
+    "snare_gain": {
+      "type": "float_range",
+      "value": 0.28,
+      "low": 0.0,
+      "high": 1.0,
+      "unit": "gain",
+      "description": "Snare drum bus gain"
+    },
+    "hihat_gain": {
+      "type": "float_range",
+      "value": 0.11,
+      "low": 0.0,
+      "high": 0.8,
+      "unit": "gain",
+      "description": "Crisp hi-hat bus gain"
+    },
+    "sfx_master_gain": {
+      "type": "float_range",
+      "value": 0.65,
+      "low": 0.1,
+      "high": 1.0,
+      "unit": "gain",
+      "description": "Event-synced sound effects bus master gain"
+    },
+    "arp_detune_cents": {
+      "type": "float_range",
+      "value": 8.0,
+      "low": 0.0,
+      "high": 40.0,
+      "unit": "cents",
+      "description": "Stereo chorus detune offset for arpeggio voices"
+    },
+    "arp_attack_sec": {
+      "type": "float_range",
+      "value": 0.006,
+      "low": 0.001,
+      "high": 0.1,
+      "unit": "sec",
+      "description": "Arpeggio note attack ramp"
+    },
+    "arp_decay_sec": {
+      "type": "float_range",
+      "value": 0.22,
+      "low": 0.04,
+      "high": 1.0,
+      "unit": "sec",
+      "description": "Arpeggio note exponential decay duration"
+    },
+    "arp_decay_rate": {
+      "type": "float_range",
+      "value": 14.0,
+      "low": 3.0,
+      "high": 40.0,
+      "unit": "rate",
+      "description": "Arpeggio exponential decay steepness"
+    },
+    "arp_filter_cutoff_hz": {
+      "type": "float_range",
+      "value": 2800.0,
+      "low": 400.0,
+      "high": 12000.0,
+      "unit": "hz",
+      "description": "Default arpeggio warm lowpass cutoff"
+    },
+    "arp_pan_depth": {
+      "type": "float_range",
+      "value": 0.42,
+      "low": 0.0,
+      "high": 0.9,
+      "unit": "pan",
+      "description": "Stereo alternating pan spread for arpeggio steps"
+    },
+    "arp_pulse_duty": {
+      "type": "float_range",
+      "value": 0.32,
+      "low": 0.1,
+      "high": 0.5,
+      "unit": "ratio",
+      "description": "Pulse oscillator duty cycle"
+    },
+    "bass_decay_sec": {
+      "type": "float_range",
+      "value": 0.26,
+      "low": 0.05,
+      "high": 1.5,
+      "unit": "sec",
+      "description": "Sub-bass note duration"
+    },
+    "bass_decay_rate": {
+      "type": "float_range",
+      "value": 9.5,
+      "low": 2.0,
+      "high": 30.0,
+      "unit": "rate",
+      "description": "Sub-bass envelope decay rate"
+    },
+    "bass_harmonic_mix": {
+      "type": "float_range",
+      "value": 0.26,
+      "low": 0.0,
+      "high": 0.8,
+      "unit": "mix",
+      "description": "Second-harmonic warmth blend on sub-bass"
+    },
+    "bass_octave_shift": {
+      "type": "float_range",
+      "value": -12.0,
+      "low": -24.0,
+      "high": 0.0,
+      "unit": "semitones",
+      "description": "Sub-bass transposition relative to root MIDI"
+    },
+    "bass_drive": {
+      "type": "float_range",
+      "value": 1.4,
+      "low": 1.0,
+      "high": 3.5,
+      "unit": "gain",
+      "description": "Sub-bass warm saturation drive"
+    },
+    "pad_cutoff_hz": {
+      "type": "float_range",
+      "value": 1150.0,
+      "low": 200.0,
+      "high": 6000.0,
+      "unit": "hz",
+      "description": "Warm pad lowpass cutoff frequency"
+    },
+    "pad_lfo_hz": {
+      "type": "float_range",
+      "value": 0.22,
+      "low": 0.02,
+      "high": 4.0,
+      "unit": "hz",
+      "description": "Slow amplitude shimmer LFO rate for synth pad"
+    },
+    "pad_lfo_depth": {
+      "type": "float_range",
+      "value": 0.24,
+      "low": 0.0,
+      "high": 0.8,
+      "unit": "depth",
+      "description": "Synth pad LFO modulation depth"
+    },
+    "pad_detune_cents": {
+      "type": "float_range",
+      "value": 11.0,
+      "low": 0.0,
+      "high": 35.0,
+      "unit": "cents",
+      "description": "Warm ensemble detune for synth pad chords"
+    },
+    "kick_start_hz": {
+      "type": "float_range",
+      "value": 152.0,
+      "low": 80.0,
+      "high": 300.0,
+      "unit": "hz",
+      "description": "Kick drum initial transient pitch"
+    },
+    "kick_end_hz": {
+      "type": "float_range",
+      "value": 42.0,
+      "low": 24.0,
+      "high": 80.0,
+      "unit": "hz",
+      "description": "Kick drum body fundamental pitch"
+    },
+    "kick_duration_sec": {
+      "type": "float_range",
+      "value": 0.25,
+      "low": 0.08,
+      "high": 0.6,
+      "unit": "sec",
+      "description": "Kick drum transient duration"
+    },
+    "kick_pitch_decay_rate": {
+      "type": "float_range",
+      "value": 30.0,
+      "low": 5.0,
+      "high": 80.0,
+      "unit": "rate",
+      "description": "Kick exponential pitch drop rate"
+    },
+    "kick_amp_decay_rate": {
+      "type": "float_range",
+      "value": 12.0,
+      "low": 3.0,
+      "high": 30.0,
+      "unit": "rate",
+      "description": "Kick amplitude decay rate"
+    },
+    "kick_attack_sec": {
+      "type": "float_range",
+      "value": 0.002,
+      "low": 0.0005,
+      "high": 0.02,
+      "unit": "sec",
+      "description": "Kick de-click attack ramp"
+    },
+    "kick_drive": {
+      "type": "float_range",
+      "value": 1.65,
+      "low": 1.0,
+      "high": 4.0,
+      "unit": "gain",
+      "description": "Soft-clip punch saturation on kick"
+    },
+    "snare_duration_sec": {
+      "type": "float_range",
+      "value": 0.18,
+      "low": 0.05,
+      "high": 0.5,
+      "unit": "sec",
+      "description": "Snare hit total duration"
+    },
+    "snare_tone_hz": {
+      "type": "float_range",
+      "value": 195.0,
+      "low": 100.0,
+      "high": 400.0,
+      "unit": "hz",
+      "description": "Snare shell resonance frequency"
+    },
+    "snare_bandpass_low_hz": {
+      "type": "float_range",
+      "value": 950.0,
+      "low": 300.0,
+      "high": 3000.0,
+      "unit": "hz",
+      "description": "Snare wire noise bandpass lower corner"
+    },
+    "snare_bandpass_high_hz": {
+      "type": "float_range",
+      "value": 6800.0,
+      "low": 2500.0,
+      "high": 14000.0,
+      "unit": "hz",
+      "description": "Snare wire noise bandpass upper corner"
+    },
+    "snare_decay_rate": {
+      "type": "float_range",
+      "value": 22.0,
+      "low": 5.0,
+      "high": 60.0,
+      "unit": "rate",
+      "description": "Snare noise tail decay rate"
+    },
+    "snare_tone_decay_rate": {
+      "type": "float_range",
+      "value": 34.0,
+      "low": 8.0,
+      "high": 80.0,
+      "unit": "rate",
+      "description": "Snare body tone decay rate"
+    },
+    "snare_tone_mix": {
+      "type": "float_range",
+      "value": 0.34,
+      "low": 0.0,
+      "high": 0.8,
+      "unit": "mix",
+      "description": "Snare tonal body blend ratio"
+    },
+    "hihat_duration_sec": {
+      "type": "float_range",
+      "value": 0.055,
+      "low": 0.015,
+      "high": 0.25,
+      "unit": "sec",
+      "description": "Closed hi-hat duration"
+    },
+    "hihat_highpass_hz": {
+      "type": "float_range",
+      "value": 7200.0,
+      "low": 3000.0,
+      "high": 14000.0,
+      "unit": "hz",
+      "description": "Hi-hat crisp highpass cutoff"
+    },
+    "hihat_decay_rate": {
+      "type": "float_range",
+      "value": 58.0,
+      "low": 10.0,
+      "high": 140.0,
+      "unit": "rate",
+      "description": "Hi-hat amplitude decay rate"
+    },
+    "hihat_pan": {
+      "type": "float_range",
+      "value": 0.25,
+      "low": -0.9,
+      "high": 0.9,
+      "unit": "pan",
+      "description": "Hi-hat stereo placement"
+    },
+    "sidechain_duck_depth": {
+      "type": "float_range",
+      "value": 0.42,
+      "low": 0.0,
+      "high": 0.85,
+      "unit": "depth",
+      "description": "Kick-triggered pumping attenuation on synth bus"
+    },
+    "sidechain_release_sec": {
+      "type": "float_range",
+      "value": 0.16,
+      "low": 0.03,
+      "high": 0.6,
+      "unit": "sec",
+      "description": "Sidechain envelope recovery duration"
+    },
+    "butterworth_order": {
+      "type": "integer_range",
+      "value": 2,
+      "low": 1,
+      "high": 6,
+      "unit": "order",
+      "description": "Butterworth IIR filter order"
+    },
+    "nyquist_guard_ratio": {
+      "type": "float_range",
+      "value": 0.48,
+      "low": 0.3,
+      "high": 0.495,
+      "unit": "ratio",
+      "description": "Upper cutoff guard fraction of sample rate"
+    },
+    "min_filter_hz": {
+      "type": "float_range",
+      "value": 20.0,
+      "low": 5.0,
+      "high": 100.0,
+      "unit": "hz",
+      "description": "Minimum digital filter cutoff floor"
+    },
+    "stereo_delay_sec": {
+      "type": "float_range",
+      "value": 0.014,
+      "low": 0.002,
+      "high": 0.05,
+      "unit": "sec",
+      "description": "Subtle stereo widening delay offset for arpeggio"
+    },
+    "stereo_delay_wet": {
+      "type": "float_range",
+      "value": 0.24,
+      "low": 0.0,
+      "high": 0.6,
+      "unit": "mix",
+      "description": "Stereo delay wet blend"
+    },
+    "noise_seed": {
+      "type": "integer_range",
+      "value": 1337,
+      "low": 0,
+      "high": 2147483647,
+      "unit": "seed",
+      "description": "Deterministic PRNG seed for audio synthesis noise"
+    },
+    "min_intensity": {
+      "type": "float_range",
+      "value": 0.2,
+      "low": 0.01,
+      "high": 0.5,
+      "unit": "gain",
+      "description": "Lower clamp for audio event intensity"
+    },
+    "max_intensity": {
+      "type": "float_range",
+      "value": 1.5,
+      "low": 1.0,
+      "high": 3.0,
+      "unit": "gain",
+      "description": "Upper clamp for audio event intensity"
+    },
+    "max_events_per_run": {
+      "type": "integer_range",
+      "value": 2000,
+      "low": 100,
+      "high": 20000,
+      "unit": "events",
+      "description": "Upper cap on audio events processed per run"
+    },
+    "rms_floor_epsilon": {
+      "type": "float_range",
+      "value": 1e-09,
+      "low": 1e-12,
+      "high": 1e-05,
+      "unit": "linear",
+      "description": "Numerical floor preventing log-of-zero dBFS calculations"
+    },
+    "db_scale_factor": {
+      "type": "float_range",
+      "value": 20.0,
+      "low": 20.0,
+      "high": 20.0,
+      "unit": "dB",
+      "description": "Amplitude-to-decibel multiplier"
+    },
+    "ms_per_sec": {
+      "type": "float_range",
+      "value": 1000.0,
+      "low": 1000.0,
+      "high": 1000.0,
+      "unit": "ms/s",
+      "description": "Milliseconds per second unit conversion"
+    },
+    "half_factor": {
+      "type": "float_range",
+      "value": 0.5,
+      "low": 0.5,
+      "high": 0.5,
+      "unit": "ratio",
+      "description": "Midpoint geometric scaling factor"
+    },
+    "two_factor": {
+      "type": "integer_range",
+      "value": 2,
+      "low": 2,
+      "high": 2,
+      "unit": "factor",
+      "description": "Binary symmetry multiplier"
+    },
+    "four_factor": {
+      "type": "float_range",
+      "value": 4.0,
+      "low": 4.0,
+      "high": 4.0,
+      "unit": "factor",
+      "description": "Triangle waveform slope normalization factor"
+    },
+    "hash_chunk_bytes": {
+      "type": "integer_range",
+      "value": 65536,
+      "low": 4096,
+      "high": 1048576,
+      "unit": "bytes",
+      "description": "Streaming block size for SHA-256 hashing"
+    },
+    "json_indent": {
+      "type": "integer_range",
+      "value": 2,
+      "low": 0,
+      "high": 8,
+      "unit": "spaces",
+      "description": "Canonical JSON output indentation"
+    },
+    "rounding_decimals": {
+      "type": "integer_range",
+      "value": 3,
+      "low": 1,
+      "high": 8,
+      "unit": "digits",
+      "description": "Decimal precision for telemetry reporting"
+    },
+    "sfx_attack_sec": {
+      "type": "float_range",
+      "value": 0.004,
+      "low": 0.0005,
+      "high": 0.05,
+      "unit": "sec",
+      "description": "De-click attack ramp for procedural sound effects"
+    }
+  },
+  "sfx_profiles": {
+    "boost": {
+      "generator": "resonant_sweep",
+      "duration_sec": 0.42,
+      "start_hz": 220.0,
+      "end_hz": 1480.0,
+      "harmonic_ratio": 1.5,
+      "sweep_power": 1.6,
+      "filter_low_hz": 280.0,
+      "filter_high_hz": 4200.0,
+      "decay_rate": 4.5,
+      "pan_sweep": 0.65,
+      "gain": 0.62
+    },
+    "gate": {
+      "generator": "crystalline_chime",
+      "duration_sec": 0.58,
+      "base_hz": 587.33,
+      "chord_semitones": [
+        0,
+        4,
+        7,
+        11,
+        14
+      ],
+      "stagger_sec": 0.028,
+      "decay_rate": 6.2,
+      "shimmer_ratio": 2.0,
+      "shimmer_mix": 0.3,
+      "pan_spread": 0.55,
+      "gain": 0.56
+    },
+    "pickup": {
+      "generator": "crystalline_chime",
+      "duration_sec": 0.48,
+      "base_hz": 659.25,
+      "chord_semitones": [
+        0,
+        4,
+        7,
+        11,
+        14
+      ],
+      "stagger_sec": 0.022,
+      "decay_rate": 7.5,
+      "shimmer_ratio": 2.0,
+      "shimmer_mix": 0.35,
+      "pan_spread": 0.5,
+      "gain": 0.54
+    },
+    "fire": {
+      "generator": "laser_whoosh",
+      "duration_sec": 0.14,
+      "start_hz": 1320.0,
+      "end_hz": 210.0,
+      "band_low_hz": 600.0,
+      "band_high_hz": 4600.0,
+      "decay_rate": 24.0,
+      "noise_mix": 0.18,
+      "pan": -0.15,
+      "gain": 0.42
+    },
+    "slash": {
+      "generator": "laser_whoosh",
+      "duration_sec": 0.19,
+      "start_hz": 780.0,
+      "end_hz": 165.0,
+      "band_low_hz": 900.0,
+      "band_high_hz": 5400.0,
+      "decay_rate": 17.5,
+      "noise_mix": 0.52,
+      "pan": 0.18,
+      "gain": 0.48
+    },
+    "hit": {
+      "generator": "metallic_hit",
+      "duration_sec": 0.16,
+      "carrier_hz": 520.0,
+      "mod_ratio": 2.71,
+      "mod_index": 3.4,
+      "decay_rate": 28.0,
+      "click_mix": 0.35,
+      "click_highpass_hz": 2400.0,
+      "gain": 0.55
+    },
+    "explosion": {
+      "generator": "sub_explosion",
+      "duration_sec": 0.68,
+      "sub_start_hz": 125.0,
+      "sub_end_hz": 28.0,
+      "sub_decay_rate": 5.8,
+      "noise_cutoff_hz": 1200.0,
+      "noise_decay_rate": 6.4,
+      "noise_mix": 0.58,
+      "drive": 1.85,
+      "gain": 0.78
+    },
+    "boss_slam": {
+      "generator": "sub_explosion",
+      "duration_sec": 0.85,
+      "sub_start_hz": 105.0,
+      "sub_end_hz": 24.0,
+      "sub_decay_rate": 4.2,
+      "noise_cutoff_hz": 880.0,
+      "noise_decay_rate": 5.0,
+      "noise_mix": 0.52,
+      "drive": 2.1,
+      "gain": 0.84
+    },
+    "shockwave": {
+      "generator": "stereo_shockwave",
+      "duration_sec": 0.62,
+      "start_hz": 95.0,
+      "end_hz": 680.0,
+      "phase_offset_hz": 14.0,
+      "decay_rate": 5.2,
+      "noise_cutoff_hz": 1800.0,
+      "noise_mix": 0.28,
+      "gain": 0.66
+    },
+    "wave_clear": {
+      "generator": "crystalline_chime",
+      "duration_sec": 0.95,
+      "base_hz": 440.0,
+      "chord_semitones": [
+        0,
+        4,
+        7,
+        12,
+        16,
+        19
+      ],
+      "stagger_sec": 0.055,
+      "decay_rate": 3.4,
+      "shimmer_ratio": 2.0,
+      "shimmer_mix": 0.38,
+      "pan_spread": 0.7,
+      "gain": 0.72
+    }
+  },
+  "sfx_aliases": {
+    "dash": "boost",
+    "turbo": "boost",
+    "nitro": "boost",
+    "speed": "boost",
+    "jump": "boost",
+    "coin": "pickup",
+    "gem": "pickup",
+    "orb": "pickup",
+    "collect": "pickup",
+    "checkpoint": "gate",
+    "ring": "gate",
+    "portal": "gate",
+    "shoot": "fire",
+    "laser": "fire",
+    "shot": "fire",
+    "pulse": "fire",
+    "sword": "slash",
+    "swing": "slash",
+    "attack": "slash",
+    "blade": "slash",
+    "damage": "hit",
+    "impact": "hit",
+    "strike": "hit",
+    "parry": "hit",
+    "boom": "explosion",
+    "blast": "explosion",
+    "kill": "explosion",
+    "destroy": "explosion",
+    "slam": "boss_slam",
+    "stomp": "boss_slam",
+    "quake": "boss_slam",
+    "nova": "shockwave",
+    "emp": "shockwave",
+    "blastwave": "shockwave",
+    "clear": "wave_clear",
+    "level_up": "wave_clear",
+    "victory": "wave_clear",
+    "fanfare": "wave_clear",
+    "combo": "gate"
+  },
+  "default_sfx_type": "hit",
+  "runtime": {
+    "workspace_root": ".",
+    "ffmpeg_bin": "ffmpeg",
+    "ffprobe_bin": "ffprobe",
+    "temp_dir": "/tmp",
+    "font_bold_path": "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+    "font_regular_path": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+    "font_fallback_path": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "recordings_dir": "recordings",
+    "videos_subdir": "videos",
+    "vertical_subdir": "vertical",
+    "screenshots_subdir": "screenshots",
+    "telemetry_subdir": "telemetry",
+    "telemetry_glob_pattern": "*_telemetry.json",
+    "master_summary_json": "MASTER_PLAYTEST_SUMMARY.json",
+    "master_report_md": "MASTER_PLAYTEST_REPORT.md",
+    "host_bind": "127.0.0.1",
+    "global_handle_name": "__FORGE_GAME__",
+    "query_params_template": "?autopilot=1&seed={seed}",
+    "chromium_args": [
+      "--use-gl=angle",
+      "--use-angle=gl",
+      "--enable-webgl",
+      "--ignore-gpu-blocklist",
+      "--no-sandbox"
+    ],
+    "media_recorder_mime_candidates": [
+      "video/webm;codecs=vp9",
+      "video/webm;codecs=vp8",
+      "video/webm"
+    ],
+    "vertical_callout_footer": "LIVE HARDWARE WEBGL ENGINE | 60FPS AUTOPILOT",
+    "master_video_filter_template": "scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p",
+    "vertical_filter_complex_template": "[0:v]split=2[bg_src][fg_src];[bg_src]scale={vw}:{vh}:force_original_aspect_ratio=increase,crop={vw}:{vh},gblur=sigma={blur_sigma},eq=brightness={bg_brightness}:saturation={bg_saturation}[bg];[fg_src]scale={cw}:{ch}:flags=lanczos[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[staged];[staged][2:v]overlay=0:0,fps={vfps},format=yuv420p[vout]"
+  },
+  "targets": {
+    "neon_apex_3d": {
+      "id": "neon_apex_3d",
+      "relative_path": "games/neon_apex_3d/index.html",
+      "display_label": "NEON APEX 3D",
+      "subtitle": "High-Speed Synthwave Anti-Gravity Racer",
+      "engine_label": "ENGINE 3D | CUSTOM WEBGL2 PBR + BLOOM",
+      "accent_rgb": [
+        0,
+        240,
+        255
+      ],
+      "audio_profile": {
+        "bpm": 134.0,
+        "root_midi": 45,
+        "scale_semitones": [
+          0,
+          3,
+          5,
+          7,
+          10,
+          12,
+          15,
+          19
+        ],
+        "arp_pattern": [
+          0,
+          2,
+          4,
+          5,
+          7,
+          5,
+          4,
+          2
+        ],
+        "chord_progression": [
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            8,
+            12,
+            15
+          ],
+          [
+            5,
+            8,
+            12
+          ],
+          [
+            7,
+            10,
+            14
+          ]
+        ],
+        "kick_steps": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          2,
+          6,
+          10,
+          14,
+          15
+        ],
+        "bass_steps": [
+          0,
+          2,
+          3,
+          6,
+          8,
+          10,
+          11,
+          14
+        ],
+        "arp_wave": "sawtooth",
+        "arp_filter_cutoff_hz": 3100.0
+      }
+    },
+    "aether_citadel_3d": {
+      "id": "aether_citadel_3d",
+      "relative_path": "games/aether_citadel_3d/index.html",
+      "display_label": "AETHER CITADEL 3D",
+      "subtitle": "Celestial Action Arena and Boss Gauntlet",
+      "engine_label": "ENGINE 3D | PROCEDURAL PBR + WEBGL2",
+      "accent_rgb": [
+        255,
+        196,
+        64
+      ],
+      "audio_profile": {
+        "bpm": 122.0,
+        "root_midi": 41,
+        "scale_semitones": [
+          0,
+          2,
+          3,
+          7,
+          9,
+          12,
+          14,
+          15
+        ],
+        "arp_pattern": [
+          0,
+          3,
+          5,
+          7,
+          6,
+          4,
+          3,
+          1
+        ],
+        "chord_progression": [
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            7,
+            10,
+            14
+          ],
+          [
+            3,
+            7,
+            10
+          ],
+          [
+            5,
+            9,
+            12
+          ]
+        ],
+        "kick_steps": [
+          0,
+          6,
+          8,
+          14
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14
+        ],
+        "bass_steps": [
+          0,
+          3,
+          6,
+          8,
+          11,
+          14
+        ],
+        "arp_wave": "triangle_saw",
+        "arp_filter_cutoff_hz": 2400.0
+      }
+    },
+    "emberfall_2d": {
+      "id": "emberfall_2d",
+      "relative_path": "games/emberfall_2d/index.html",
+      "display_label": "EMBERFALL 2D",
+      "subtitle": "Kinetic Dungeon Action Platformer",
+      "engine_label": "ENGINE 2D | DYNAMIC LIGHTING + PARTICLES",
+      "accent_rgb": [
+        255,
+        104,
+        48
+      ],
+      "audio_profile": {
+        "bpm": 126.0,
+        "root_midi": 43,
+        "scale_semitones": [
+          0,
+          2,
+          3,
+          5,
+          7,
+          8,
+          10,
+          12
+        ],
+        "arp_pattern": [
+          0,
+          1,
+          4,
+          7,
+          4,
+          2,
+          5,
+          3
+        ],
+        "chord_progression": [
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            5,
+            8,
+            12
+          ],
+          [
+            8,
+            12,
+            15
+          ],
+          [
+            7,
+            11,
+            14
+          ]
+        ],
+        "kick_steps": [
+          0,
+          3,
+          8,
+          10
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          2,
+          4,
+          6,
+          10,
+          12,
+          14
+        ],
+        "bass_steps": [
+          0,
+          3,
+          4,
+          8,
+          10,
+          12
+        ],
+        "arp_wave": "pulse",
+        "arp_filter_cutoff_hz": 2500.0
+      }
+    },
+    "swarm_protocol_2d": {
+      "id": "swarm_protocol_2d",
+      "relative_path": "games/swarm_protocol_2d/index.html",
+      "display_label": "SWARM PROTOCOL 2D",
+      "subtitle": "Tactical Bullet-Hell Cyber Survival",
+      "engine_label": "ENGINE 2D | SPATIAL HASH + BLOOM",
+      "accent_rgb": [
+        64,
+        255,
+        148
+      ],
+      "audio_profile": {
+        "bpm": 140.0,
+        "root_midi": 40,
+        "scale_semitones": [
+          0,
+          1,
+          4,
+          5,
+          7,
+          8,
+          10,
+          12
+        ],
+        "arp_pattern": [
+          0,
+          4,
+          2,
+          7,
+          5,
+          3,
+          6,
+          4
+        ],
+        "chord_progression": [
+          [
+            0,
+            4,
+            7
+          ],
+          [
+            1,
+            5,
+            8
+          ],
+          [
+            7,
+            10,
+            14
+          ],
+          [
+            5,
+            8,
+            12
+          ]
+        ],
+        "kick_steps": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          9,
+          10,
+          11,
+          13,
+          14,
+          15
+        ],
+        "bass_steps": [
+          0,
+          1,
+          4,
+          6,
+          8,
+          9,
+          12,
+          14
+        ],
+        "arp_wave": "sawtooth",
+        "arp_filter_cutoff_hz": 3400.0
+      }
+    },
+    "voxel_frontier_3d": {
+      "id": "voxel_frontier_3d",
+      "relative_path": "games/voxel_frontier_3d/index.html",
+      "display_label": "VOXEL FRONTIER 3D",
+      "subtitle": "Chunked 3D Voxel Biomes and Crystal Mining",
+      "engine_label": "ENGINE VOXEL 3D | CHUNK MESH + BAKED AO",
+      "accent_rgb": [
+        56,
+        232,
+        198
+      ],
+      "audio_profile": {
+        "bpm": 116.0,
+        "root_midi": 48,
+        "scale_semitones": [
+          0,
+          2,
+          4,
+          7,
+          9,
+          12,
+          14,
+          16
+        ],
+        "arp_pattern": [
+          0,
+          2,
+          4,
+          6,
+          4,
+          3,
+          2,
+          1
+        ],
+        "chord_progression": [
+          [
+            0,
+            4,
+            7
+          ],
+          [
+            9,
+            12,
+            16
+          ],
+          [
+            5,
+            9,
+            12
+          ],
+          [
+            7,
+            11,
+            14
+          ]
+        ],
+        "kick_steps": [
+          0,
+          6,
+          8,
+          12
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          2,
+          6,
+          10,
+          14
+        ],
+        "bass_steps": [
+          0,
+          4,
+          8,
+          12,
+          14
+        ],
+        "arp_wave": "triangle_saw",
+        "arp_filter_cutoff_hz": 2600.0
+      }
+    },
+    "orbital_command_rts": {
+      "id": "orbital_command_rts",
+      "relative_path": "games/orbital_command_rts/index.html",
+      "display_label": "ORBITAL COMMAND RTS",
+      "subtitle": "500-Unit Boid Fleet Battles and Shield Sieges",
+      "engine_label": "ENGINE RTS | WEBGL2 SWARM + SPATIAL HASH",
+      "accent_rgb": [
+        96,
+        184,
+        255
+      ],
+      "audio_profile": {
+        "bpm": 128.0,
+        "root_midi": 42,
+        "scale_semitones": [
+          0,
+          2,
+          3,
+          5,
+          7,
+          8,
+          10,
+          12
+        ],
+        "arp_pattern": [
+          0,
+          3,
+          5,
+          7,
+          5,
+          3,
+          2,
+          4
+        ],
+        "chord_progression": [
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            8,
+            12,
+            15
+          ],
+          [
+            3,
+            7,
+            10
+          ],
+          [
+            7,
+            10,
+            14
+          ]
+        ],
+        "kick_steps": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14
+        ],
+        "bass_steps": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14
+        ],
+        "arp_wave": "sawtooth",
+        "arp_filter_cutoff_hz": 2900.0
+      }
+    },
+    "dungeon_delver_iso": {
+      "id": "dungeon_delver_iso",
+      "relative_path": "games/dungeon_delver_iso/index.html",
+      "display_label": "DUNGEON DELVER 2.5D",
+      "subtitle": "Isometric BSP Roguelike and Dynamic Fog-of-War",
+      "engine_label": "ENGINE ISO 2.5D | BSP DUNGEON + LOOT BEAMS",
+      "accent_rgb": [
+        248,
+        188,
+        72
+      ],
+      "audio_profile": {
+        "bpm": 120.0,
+        "root_midi": 43,
+        "scale_semitones": [
+          0,
+          2,
+          3,
+          5,
+          7,
+          9,
+          10,
+          12
+        ],
+        "arp_pattern": [
+          0,
+          2,
+          4,
+          5,
+          7,
+          4,
+          2,
+          0
+        ],
+        "chord_progression": [
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            5,
+            8,
+            12
+          ],
+          [
+            7,
+            10,
+            14
+          ],
+          [
+            3,
+            7,
+            10
+          ]
+        ],
+        "kick_steps": [
+          0,
+          6,
+          8,
+          14
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          2,
+          6,
+          10,
+          14
+        ],
+        "bass_steps": [
+          0,
+          3,
+          6,
+          8,
+          11,
+          14
+        ],
+        "arp_wave": "pulse",
+        "arp_filter_cutoff_hz": 2300.0
+      }
+    },
+    "hex_shard_world_3d": {
+      "id": "hex_shard_world_3d",
+      "relative_path": "games/hex_shard_world_3d/index.html",
+      "display_label": "HEX-SHARD WORLD 3D",
+      "subtitle": "4.2km Destructible Towns, Ceramic-Metal PBR and Hex-to-Triangle Fracture",
+      "engine_label": "ENGINE HEX WORLD | MULTI-KM LOD + GLAZED CERAMIC PBR",
+      "accent_rgb": [
+        64,
+        218,
+        255
+      ],
+      "audio_profile": {
+        "bpm": 124.0,
+        "root_midi": 44,
+        "scale_semitones": [
+          0,
+          2,
+          3,
+          7,
+          9,
+          12,
+          14,
+          15
+        ],
+        "arp_pattern": [
+          0,
+          2,
+          4,
+          7,
+          5,
+          4,
+          2,
+          1
+        ],
+        "chord_progression": [
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            7,
+            10,
+            14
+          ],
+          [
+            5,
+            8,
+            12
+          ],
+          [
+            3,
+            7,
+            10
+          ]
+        ],
+        "kick_steps": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          2,
+          6,
+          10,
+          14
+        ],
+        "bass_steps": [
+          0,
+          3,
+          6,
+          8,
+          11,
+          14
+        ],
+        "arp_wave": "triangle_saw",
+        "arp_filter_cutoff_hz": 2700.0
+      }
+    },
+    "volume02_wildlands_3d": {
+      "id": "volume02_wildlands_3d",
+      "relative_path": "games/volume02_wildlands_3d/index.html",
+      "display_label": "VOLUME 02: WILDLANDS 3D",
+      "subtitle": "3.6km Survival Terrain, Dynamic Storms, Wildlife and Destructibles",
+      "engine_label": "ENGINE WILDLANDS | WEATHER + FAUNA + PBR TERRAIN",
+      "accent_rgb": [
+        92,
+        232,
+        156
+      ],
+      "audio_profile": {
+        "bpm": 108.0,
+        "root_midi": 43,
+        "scale_semitones": [
+          0,
+          2,
+          4,
+          7,
+          9,
+          12,
+          14,
+          16
+        ],
+        "arp_pattern": [
+          0,
+          2,
+          3,
+          5,
+          4,
+          3,
+          2,
+          0
+        ],
+        "chord_progression": [
+          [
+            0,
+            4,
+            7
+          ],
+          [
+            5,
+            9,
+            12
+          ],
+          [
+            7,
+            11,
+            14
+          ],
+          [
+            2,
+            5,
+            9
+          ]
+        ],
+        "kick_steps": [
+          0,
+          6,
+          8,
+          12
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          2,
+          6,
+          10,
+          14
+        ],
+        "bass_steps": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "arp_wave": "triangle_saw",
+        "arp_filter_cutoff_hz": 2100.0
+      }
+    },
+    "teardown_tower_2d": {
+      "id": "teardown_tower_2d",
+      "relative_path": "games/teardown_tower_2d/index.html",
+      "display_label": "TEARDOWN TOWER 2D",
+      "subtitle": "Structural Voxel Skyscraper and Skybridge Collapse Physics",
+      "engine_label": "ENGINE DESTRUCTION 2D | BFS COLLAPSE + VOXEL CRATERS",
+      "accent_rgb": [
+        255,
+        134,
+        56
+      ],
+      "audio_profile": {
+        "bpm": 128.0,
+        "root_midi": 38,
+        "scale_semitones": [
+          0,
+          2,
+          3,
+          5,
+          7,
+          8,
+          10,
+          12
+        ],
+        "arp_pattern": [
+          0,
+          2,
+          3,
+          5,
+          3,
+          2,
+          0,
+          4
+        ],
+        "chord_progression": [
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            8,
+            12,
+            15
+          ],
+          [
+            5,
+            8,
+            12
+          ],
+          [
+            7,
+            10,
+            14
+          ]
+        ],
+        "kick_steps": [
+          0,
+          3,
+          8,
+          11
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          2,
+          6,
+          10,
+          14,
+          15
+        ],
+        "bass_steps": [
+          0,
+          3,
+          6,
+          8,
+          11,
+          14
+        ],
+        "arp_wave": "sawtooth",
+        "arp_filter_cutoff_hz": 2600.0
+      }
+    },
+    "neon_flap_3d": {
+      "id": "neon_flap_3d",
+      "relative_path": "games/neon_flap_3d/index.html",
+      "display_label": "NEON FLAP 3D",
+      "subtitle": "2.5D Cyberpunk Flappy Phoenix with Smashable Glass Barriers",
+      "engine_label": "ENGINE ARCADE MULTI | PARALLAX 2.5D + GLASS SHATTER",
+      "accent_rgb": [
+        255,
+        78,
+        206
+      ],
+      "audio_profile": {
+        "bpm": 136.0,
+        "root_midi": 47,
+        "scale_semitones": [
+          0,
+          2,
+          4,
+          7,
+          9,
+          12,
+          14,
+          16
+        ],
+        "arp_pattern": [
+          0,
+          2,
+          4,
+          7,
+          6,
+          4,
+          2,
+          1
+        ],
+        "chord_progression": [
+          [
+            0,
+            4,
+            7
+          ],
+          [
+            7,
+            11,
+            14
+          ],
+          [
+            9,
+            12,
+            16
+          ],
+          [
+            5,
+            9,
+            12
+          ]
+        ],
+        "kick_steps": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          2,
+          4,
+          6,
+          10,
+          12,
+          14
+        ],
+        "bass_steps": [
+          0,
+          2,
+          4,
+          8,
+          10,
+          12
+        ],
+        "arp_wave": "pulse",
+        "arp_filter_cutoff_hz": 3200.0
+      }
+    },
+    "chrono_drift_ep1": {
+      "id": "chrono_drift_ep1",
+      "relative_path": "games/chrono_drift_ep1/index.html",
+      "display_label": "CHRONO DRIFT: EPISODE 1",
+      "subtitle": "Episodic Cel-Shaded Noir Bullet-Time Tactical Action Series",
+      "engine_label": "ENGINE ARCADE MULTI | TIME DILATION + COMIC CEL SHADER",
+      "accent_rgb": [
+        255,
+        68,
+        96
+      ],
+      "audio_profile": {
+        "bpm": 118.0,
+        "root_midi": 40,
+        "scale_semitones": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          8,
+          10,
+          12
+        ],
+        "arp_pattern": [
+          0,
+          3,
+          5,
+          7,
+          4,
+          2,
+          1,
+          0
+        ],
+        "chord_progression": [
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            1,
+            5,
+            8
+          ],
+          [
+            5,
+            8,
+            12
+          ],
+          [
+            7,
+            10,
+            14
+          ]
+        ],
+        "kick_steps": [
+          0,
+          6,
+          8,
+          14
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          2,
+          6,
+          10,
+          12,
+          14
+        ],
+        "bass_steps": [
+          0,
+          3,
+          6,
+          8,
+          11,
+          14
+        ],
+        "arp_wave": "sawtooth",
+        "arp_filter_cutoff_hz": 2400.0
+      }
+    },
+    "gravity_breaker_arcade": {
+      "id": "gravity_breaker_arcade",
+      "relative_path": "games/gravity_breaker_arcade/index.html",
+      "display_label": "GRAVITY BREAKER ARCADE",
+      "subtitle": "Destructible Hex-Fortress Multi-Ball and Gravity Vortex Chaos",
+      "engine_label": "ENGINE ARCADE MULTI | HEX SHATTER + VORTEX PHYSICS",
+      "accent_rgb": [
+        72,
+        236,
+        255
+      ],
+      "audio_profile": {
+        "bpm": 138.0,
+        "root_midi": 45,
+        "scale_semitones": [
+          0,
+          3,
+          5,
+          7,
+          10,
+          12,
+          15,
+          17
+        ],
+        "arp_pattern": [
+          0,
+          4,
+          2,
+          6,
+          5,
+          3,
+          7,
+          4
+        ],
+        "chord_progression": [
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            5,
+            8,
+            12
+          ],
+          [
+            10,
+            14,
+            17
+          ],
+          [
+            7,
+            10,
+            14
+          ]
+        ],
+        "kick_steps": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          1,
+          2,
+          5,
+          6,
+          9,
+          10,
+          13,
+          14
+        ],
+        "bass_steps": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14
+        ],
+        "arp_wave": "pulse",
+        "arp_filter_cutoff_hz": 3300.0
+      }
+    },
+    "fox_valley_3d": {
+      "id": "fox_valley_3d",
+      "relative_path": "games/fox_valley_3d/index.html",
+      "display_label": "FOX VALLEY 3D",
+      "subtitle": "Articulated 3D Fox Galloping Through Sunlit Stylized Valley",
+      "engine_label": "ENGINE FOX VALLEY | QUADRUPED RIG + SUNSET GOD-RAYS",
+      "accent_rgb": [
+        255,
+        162,
+        72
+      ],
+      "audio_profile": {
+        "bpm": 112.0,
+        "root_midi": 48,
+        "scale_semitones": [
+          0,
+          2,
+          4,
+          7,
+          9,
+          12,
+          14,
+          16
+        ],
+        "arp_pattern": [
+          0,
+          2,
+          4,
+          5,
+          7,
+          5,
+          4,
+          2
+        ],
+        "chord_progression": [
+          [
+            0,
+            4,
+            7
+          ],
+          [
+            5,
+            9,
+            12
+          ],
+          [
+            7,
+            11,
+            14
+          ],
+          [
+            9,
+            12,
+            16
+          ]
+        ],
+        "kick_steps": [
+          0,
+          6,
+          8,
+          12
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          2,
+          6,
+          10,
+          14
+        ],
+        "bass_steps": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "arp_wave": "triangle_saw",
+        "arp_filter_cutoff_hz": 2400.0
+      }
+    },
+    "velocity_worlds_3d": {
+      "id": "velocity_worlds_3d",
+      "relative_path": "games/velocity_worlds_3d/index.html",
+      "display_label": "VELOCITY WORLDS 3D",
+      "subtitle": "3-Biome High-Speed Ceramic, Titanium and Volcanic Parkour",
+      "engine_label": "ENGINE VELOCITY | MULTI-BIOME PBR + AERO GLIDE",
+      "accent_rgb": [
+        255,
+        94,
+        62
+      ],
+      "audio_profile": {
+        "bpm": 142.0,
+        "root_midi": 45,
+        "scale_semitones": [
+          0,
+          3,
+          5,
+          7,
+          10,
+          12,
+          15,
+          17
+        ],
+        "arp_pattern": [
+          0,
+          3,
+          5,
+          7,
+          6,
+          4,
+          3,
+          2
+        ],
+        "chord_progression": [
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            8,
+            12,
+            15
+          ],
+          [
+            10,
+            14,
+            17
+          ],
+          [
+            7,
+            10,
+            14
+          ]
+        ],
+        "kick_steps": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare_steps": [
+          4,
+          12
+        ],
+        "hihat_steps": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          9,
+          10,
+          11,
+          13,
+          14,
+          15
+        ],
+        "bass_steps": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14
+        ],
+        "arp_wave": "sawtooth",
+        "arp_filter_cutoff_hz": 3500.0
+      }
+    }
+  }
+}

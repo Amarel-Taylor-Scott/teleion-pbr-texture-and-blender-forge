@@ -1,0 +1,123 @@
+{
+  "schema_id": "teleion.forge.cc0_external_textures.v1",
+  "generated_utc": "2026-12-20T18:48:30Z",
+  "license": "CC0-1.0 Public Domain (Poly Haven)",
+  "total_materials": 4,
+  "materials": [
+    {
+      "slot": "metal_brushed",
+      "polyhaven_id": "blue_metal_plate",
+      "name": "Blue Metal Plate",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/blue_metal_plate",
+      "categories": [
+        "metal",
+        "industrial"
+      ],
+      "maps": {
+        "Diffuse": {
+          "file": "cc0_metal_brushed_blue_metal_plate/diffuse.jpg",
+          "bytes": 395923,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_diff_1k.jpg"
+        },
+        "nor_gl": {
+          "file": "cc0_metal_brushed_blue_metal_plate/nor_gl.jpg",
+          "bytes": 238025,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_nor_gl_1k.jpg"
+        },
+        "Rough": {
+          "file": "cc0_metal_brushed_blue_metal_plate/rough.jpg",
+          "bytes": 402450,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_rough_1k.jpg"
+        }
+      }
+    },
+    {
+      "slot": "ceramic_tile",
+      "polyhaven_id": "brown_floor_tiles",
+      "name": "Brown Floor Tilles",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/brown_floor_tiles",
+      "categories": [
+        "tiles",
+        "floor"
+      ],
+      "maps": {
+        "Diffuse": {
+          "file": "cc0_ceramic_tile_brown_floor_tiles/diffuse.jpg",
+          "bytes": 842317,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_floor_tiles/brown_floor_tiles_diff_1k.jpg"
+        },
+        "nor_gl": {
+          "file": "cc0_ceramic_tile_brown_floor_tiles/nor_gl.jpg",
+          "bytes": 410710,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_floor_tiles/brown_floor_tiles_nor_gl_1k.jpg"
+        },
+        "Rough": {
+          "file": "cc0_ceramic_tile_brown_floor_tiles/rough.jpg",
+          "bytes": 658053,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_floor_tiles/brown_floor_tiles_rough_1k.jpg"
+        }
+      }
+    },
+    {
+      "slot": "terrain_rock",
+      "polyhaven_id": "aerial_grass_rock",
+      "name": "Aerial Grass Rock",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/aerial_grass_rock",
+      "categories": [
+        "terrain",
+        "rock",
+        "outdoor",
+        "natural",
+        "aerial"
+      ],
+      "maps": {
+        "Diffuse": {
+          "file": "cc0_terrain_rock_aerial_grass_rock/diffuse.jpg",
+          "bytes": 666655,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg"
+        },
+        "nor_gl": {
+          "file": "cc0_terrain_rock_aerial_grass_rock/nor_gl.jpg",
+          "bytes": 904956,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg"
+        },
+        "Rough": {
+          "file": "cc0_terrain_rock_aerial_grass_rock/rough.jpg",
+          "bytes": 362214,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_rough_1k.jpg"
+        }
+      }
+    },
+    {
+      "slot": "bark_wood",
+      "polyhaven_id": "bark_bluegum",
+      "name": "Bark Blue gum",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/bark_bluegum",
+      "categories": [
+        "bark",
+        "natural"
+      ],
+      "maps": {
+        "Diffuse": {
+          "file": "cc0_bark_wood_bark_bluegum/diffuse.jpg",
+          "bytes": 873153,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_bluegum/bark_bluegum_diff_1k.jpg"
+        },
+        "nor_gl": {
+          "file": "cc0_bark_wood_bark_bluegum/nor_gl.jpg",
+          "bytes": 1136649,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_bluegum/bark_bluegum_nor_gl_1k.jpg"
+        },
+        "Rough": {
+          "file": "cc0_bark_wood_bark_bluegum/rough.jpg",
+          "bytes": 331553,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_bluegum/bark_bluegum_rough_1k.jpg"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1484 @@
+{
+  "schema_id": "urn:teleion:grid:procedural_material_and_mesh_forge:v1",
+  "grid_id": "procedural_material_and_mesh_forge_grid_v1",
+  "generation": 1,
+  "ledger_state": "verified",
+  "ledger_transitions": [
+    "represented",
+    "applicable",
+    "proposed",
+    "dispatched",
+    "evaluated",
+    "verified",
+    "promoted"
+  ],
+  "boundary_auto_expansion": {
+    "enabled": true,
+    "expansion_factor": 1.5,
+    "saturation_tolerance": 0.05
+  },
+  "active_cell": "studio_pbr_1024_rtx3060",
+  "axes": {
+    "texture_resolution_tier": {
+      "kind": "choice",
+      "values": [
+        512,
+        1024,
+        2048
+      ]
+    },
+    "normal_solver_profile": {
+      "kind": "choice",
+      "values": [
+        "sobel_toroidal_standard",
+        "sobel_toroidal_crisp"
+      ]
+    },
+    "turntable_render_engine": {
+      "kind": "choice",
+      "values": [
+        "BLENDER_EEVEE_NEXT",
+        "CYCLES"
+      ]
+    },
+    "still_render_engine": {
+      "kind": "choice",
+      "values": [
+        "CYCLES",
+        "BLENDER_EEVEE_NEXT"
+      ]
+    },
+    "audio_synthesis_profile": {
+      "kind": "choice",
+      "values": [
+        "ambient_synthwave_stereo"
+      ]
+    }
+  },
+  "parameter_bounds": {
+    "texture_resolution": {
+      "type": "integer_range",
+      "low": 256,
+      "high": 4096
+    },
+    "fbm_octaves": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 10
+    },
+    "fbm_persistence": {
+      "type": "float_range",
+      "low": 0.2,
+      "high": 0.85
+    },
+    "normal_strength": {
+      "type": "float_range",
+      "low": 0.5,
+      "high": 16.0
+    },
+    "roughness_value": {
+      "type": "float_range",
+      "low": 0.02,
+      "high": 0.99
+    },
+    "metallic_value": {
+      "type": "float_range",
+      "low": 0.0,
+      "high": 1.0
+    },
+    "ao_contrast": {
+      "type": "float_range",
+      "low": 0.5,
+      "high": 4.0
+    },
+    "turntable_samples": {
+      "type": "integer_range",
+      "low": 4,
+      "high": 256
+    },
+    "still_samples": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 512
+    },
+    "turntable_frames": {
+      "type": "integer_range",
+      "low": 30,
+      "high": 1800
+    },
+    "video_fps": {
+      "type": "integer_range",
+      "low": 15,
+      "high": 60
+    },
+    "video_width": {
+      "type": "integer_range",
+      "low": 640,
+      "high": 3840
+    },
+    "video_height": {
+      "type": "integer_range",
+      "low": 360,
+      "high": 2160
+    },
+    "vertical_width": {
+      "type": "integer_range",
+      "low": 540,
+      "high": 2160
+    },
+    "vertical_height": {
+      "type": "integer_range",
+      "low": 960,
+      "high": 3840
+    },
+    "camera_distance": {
+      "type": "float_range",
+      "low": 3.0,
+      "high": 30.0
+    },
+    "camera_fov_deg": {
+      "type": "float_range",
+      "low": 20.0,
+      "high": 85.0
+    },
+    "ffmpeg_crf": {
+      "type": "integer_range",
+      "low": 12,
+      "high": 32
+    },
+    "audio_sample_rate_hz": {
+      "type": "integer_range",
+      "low": 22050,
+      "high": 96000
+    }
+  },
+  "constraints": [
+    {
+      "id": "landscape_aspect",
+      "rule": "video_width > video_height"
+    },
+    {
+      "id": "vertical_aspect",
+      "rule": "vertical_height > vertical_width"
+    },
+    {
+      "id": "frame_count_duration_match",
+      "rule": "turntable_frames == turntable_duration_sec * video_fps"
+    },
+    {
+      "id": "texture_power_of_two",
+      "rule": "texture_resolution >= 256"
+    }
+  ],
+  "cells": {
+    "studio_pbr_1024_rtx3060": {
+      "state": "promoted",
+      "paths": {
+        "textures_dir": "textures",
+        "assets_3d_dir": "assets_3d",
+        "video_16x9_rel": "recordings/videos/blender_pbr_showcase_16x9.mp4",
+        "video_9x16_rel": "recordings/vertical/blender_pbr_showcase_9x16.mp4",
+        "screenshot_01_rel": "recordings/screenshots/blender_pbr_showcase_01.png",
+        "screenshot_02_rel": "recordings/screenshots/blender_pbr_showcase_02.png",
+        "catalog_html_name": "TEXTURE_VAULT_CATALOG.html",
+        "manifest_name": "manifest.json",
+        "temp_work_dir": "/tmp/teleion_blender_forge_scratch",
+        "blender_bin": "blender",
+        "ffmpeg_bin": "ffmpeg",
+        "ffprobe_bin": "ffprobe"
+      },
+      "texture_synthesis": {
+        "resolution": 1024,
+        "preview_thumb_size": 256,
+        "uint8_max": 255,
+        "seed_base": 20261220,
+        "seed_stride": 7919,
+        "fbm_octaves": 6,
+        "fbm_persistence": 0.52,
+        "fbm_lacunarity": 2.0,
+        "sobel_center_weight": 2.0,
+        "sobel_norm_divisor": 8.0,
+        "normal_default_strength": 4.2,
+        "normal_half_bias": 0.5,
+        "ao_blur_sigmas": [
+          2.5,
+          9.0,
+          24.0
+        ],
+        "ao_blur_weights": [
+          0.45,
+          0.35,
+          0.2
+        ],
+        "ao_contrast": 1.9,
+        "ao_min_floor": 0.22,
+        "albedo_ao_blend": 0.28,
+        "seam_ratio_max": 2.4,
+        "seam_abs_diff_max": 0.14,
+        "epsilon": 1e-06,
+        "two_pi": 6.283185307179586,
+        "half": 0.5,
+        "quarter": 0.25,
+        "three_quarters": 0.75,
+        "two": 2.0,
+        "three": 3.0,
+        "four": 4.0,
+        "sqrt_three": 1.7320508075688772,
+        "sqrt_two": 1.4142135623730951,
+        "quintic_a": 6.0,
+        "quintic_b": 15.0,
+        "quintic_c": 10.0,
+        "smoothstep_a": 3.0,
+        "smoothstep_b": 2.0,
+        "voronoi_k_neighbors": 2,
+        "voronoi_jitter": 0.76,
+        "chunk_rows": 128,
+        "png_compress_level": 6
+      },
+      "materials": [
+        {
+          "id": "cyber_hex_armor",
+          "display_name": "Cyber Hex Armor",
+          "category": "Composite Plating",
+          "generator_mode": "hex_armor",
+          "seed_offset": 101,
+          "normal_strength": 5.2,
+          "roughness_range": [
+            0.18,
+            0.52
+          ],
+          "metallic_range": [
+            0.78,
+            0.96
+          ],
+          "has_emissive": true,
+          "emissive_strength": 3.4,
+          "palette": {
+            "plate_dark": [
+              0.11,
+              0.14,
+              0.19
+            ],
+            "plate_light": [
+              0.24,
+              0.31,
+              0.39
+            ],
+            "bevel_tint": [
+              0.36,
+              0.45,
+              0.54
+            ],
+            "seam_dark": [
+              0.03,
+              0.05,
+              0.08
+            ],
+            "emissive_primary": [
+              0.08,
+              0.88,
+              1.0
+            ],
+            "emissive_secondary": [
+              0.15,
+              0.48,
+              0.98
+            ]
+          },
+          "pattern": {
+            "hex_cols": 7,
+            "hex_rows": 8,
+            "gap_width": 0.011,
+            "bevel_width": 0.024,
+            "micro_weave_freq": 48,
+            "micro_weave_amp": 0.06,
+            "energy_node_prob": 0.48,
+            "energy_glow_width": 0.014,
+            "surface_noise_freq": 12,
+            "surface_noise_amp": 0.08,
+            "node_radius": 0.018
+          }
+        },
+        {
+          "id": "obsidian_temple_brick",
+          "display_name": "Obsidian Temple Brick",
+          "category": "Masonry",
+          "generator_mode": "obsidian_brick",
+          "seed_offset": 202,
+          "normal_strength": 5.8,
+          "roughness_range": [
+            0.14,
+            0.62
+          ],
+          "metallic_range": [
+            0.08,
+            0.32
+          ],
+          "has_emissive": true,
+          "emissive_strength": 2.9,
+          "palette": {
+            "stone_dark": [
+              0.05,
+              0.05,
+              0.07
+            ],
+            "stone_mid": [
+              0.12,
+              0.11,
+              0.16
+            ],
+            "stone_edge": [
+              0.22,
+              0.21,
+              0.27
+            ],
+            "mortar_dark": [
+              0.02,
+              0.02,
+              0.03
+            ],
+            "emissive_primary": [
+              1.0,
+              0.68,
+              0.14
+            ],
+            "emissive_secondary": [
+              0.85,
+              0.34,
+              0.08
+            ]
+          },
+          "pattern": {
+            "brick_cols": 6,
+            "brick_rows": 12,
+            "mortar_x": 0.045,
+            "mortar_y": 0.075,
+            "bevel_span": 0.12,
+            "chisel_freq": 16,
+            "chisel_amp": 0.048,
+            "rune_inset": 0.22,
+            "rune_thickness": 0.035,
+            "rune_cell_threshold": 0.55,
+            "fracture_points": 32,
+            "fracture_amp": 0.12
+          }
+        },
+        {
+          "id": "volcanic_magma_crust",
+          "display_name": "Volcanic Magma Crust",
+          "category": "Thermal Mineral",
+          "generator_mode": "magma_crust",
+          "seed_offset": 303,
+          "normal_strength": 6.4,
+          "roughness_range": [
+            0.24,
+            0.88
+          ],
+          "metallic_range": [
+            0.02,
+            0.18
+          ],
+          "has_emissive": true,
+          "emissive_strength": 4.6,
+          "palette": {
+            "crust_dark": [
+              0.06,
+              0.05,
+              0.06
+            ],
+            "crust_ash": [
+              0.15,
+              0.13,
+              0.13
+            ],
+            "crust_hot_rim": [
+              0.42,
+              0.11,
+              0.04
+            ],
+            "lava_deep": [
+              0.92,
+              0.22,
+              0.03
+            ],
+            "lava_hot": [
+              1.0,
+              0.66,
+              0.12
+            ],
+            "lava_white": [
+              1.0,
+              0.94,
+              0.62
+            ]
+          },
+          "pattern": {
+            "voronoi_cells": 24,
+            "warp_freq": 6,
+            "warp_amp": 0.036,
+            "crack_threshold": 0.045,
+            "crack_hot_core": 0.015,
+            "secondary_cells": 56,
+            "secondary_crack_threshold": 0.022,
+            "rock_noise_freq": 16,
+            "rock_noise_amp": 0.24
+          }
+        },
+        {
+          "id": "neon_circuit_floor",
+          "display_name": "Neon Circuit Floor",
+          "category": "Electronic Surface",
+          "generator_mode": "circuit_floor",
+          "seed_offset": 404,
+          "normal_strength": 4.5,
+          "roughness_range": [
+            0.15,
+            0.48
+          ],
+          "metallic_range": [
+            0.55,
+            0.92
+          ],
+          "has_emissive": true,
+          "emissive_strength": 3.8,
+          "palette": {
+            "substrate_dark": [
+              0.05,
+              0.07,
+              0.11
+            ],
+            "substrate_tile": [
+              0.11,
+              0.14,
+              0.2
+            ],
+            "copper_trace": [
+              0.28,
+              0.42,
+              0.56
+            ],
+            "emissive_cyan": [
+              0.06,
+              0.95,
+              0.98
+            ],
+            "emissive_magenta": [
+              0.96,
+              0.18,
+              0.72
+            ],
+            "pad_ring": [
+              0.48,
+              0.56,
+              0.66
+            ]
+          },
+          "pattern": {
+            "tile_grid": 4,
+            "trace_grid": 16,
+            "trace_width": 0.13,
+            "pad_radius": 0.24,
+            "pad_inner_radius": 0.11,
+            "seam_width": 0.028,
+            "micro_dot_freq": 64,
+            "cyan_trace_ratio": 0.58,
+            "magenta_trace_ratio": 0.26
+          }
+        },
+        {
+          "id": "brushed_titanium_hull",
+          "display_name": "Brushed Titanium Hull",
+          "category": "Aerospace Alloy",
+          "generator_mode": "brushed_titanium",
+          "seed_offset": 505,
+          "normal_strength": 3.6,
+          "roughness_range": [
+            0.16,
+            0.38
+          ],
+          "metallic_range": [
+            0.84,
+            0.98
+          ],
+          "has_emissive": false,
+          "emissive_strength": 0.0,
+          "palette": {
+            "alloy_dark": [
+              0.46,
+              0.5,
+              0.55
+            ],
+            "alloy_mid": [
+              0.62,
+              0.67,
+              0.72
+            ],
+            "alloy_bright": [
+              0.76,
+              0.8,
+              0.85
+            ],
+            "seam_dark": [
+              0.14,
+              0.16,
+              0.19
+            ],
+            "rivet_tint": [
+              0.38,
+              0.42,
+              0.48
+            ]
+          },
+          "pattern": {
+            "panel_cols": 4,
+            "panel_rows": 4,
+            "seam_width": 0.012,
+            "bevel_width": 0.028,
+            "brush_freq_x": 6,
+            "brush_freq_y": 128,
+            "brush_amp": 0.16,
+            "rivet_inset": 0.065,
+            "rivet_radius": 0.016,
+            "rivet_count_per_edge": 5,
+            "panel_tone_variance": 0.14
+          }
+        },
+        {
+          "id": "wet_asphalt_rain",
+          "display_name": "Wet Asphalt Rain",
+          "category": "Urban Ground",
+          "generator_mode": "wet_asphalt",
+          "seed_offset": 606,
+          "normal_strength": 4.4,
+          "roughness_range": [
+            0.05,
+            0.84
+          ],
+          "metallic_range": [
+            0.0,
+            0.06
+          ],
+          "has_emissive": false,
+          "emissive_strength": 0.0,
+          "palette": {
+            "tar_dry": [
+              0.16,
+              0.17,
+              0.19
+            ],
+            "tar_wet": [
+              0.05,
+              0.06,
+              0.08
+            ],
+            "aggregate_light": [
+              0.27,
+              0.28,
+              0.3
+            ],
+            "puddle_tint": [
+              0.07,
+              0.09,
+              0.13
+            ]
+          },
+          "pattern": {
+            "puddle_freq": 3,
+            "puddle_threshold": 0.47,
+            "puddle_softness": 0.08,
+            "aggregate_freq": 48,
+            "aggregate_amp": 0.28,
+            "ripple_count": 14,
+            "ripple_radius_min": 0.035,
+            "ripple_radius_max": 0.11,
+            "ripple_ring_freq": 95.0,
+            "ripple_amp": 0.09
+          }
+        },
+        {
+          "id": "alien_crystal_basalt",
+          "display_name": "Alien Crystal Basalt",
+          "category": "Exotic Mineral",
+          "generator_mode": "crystal_basalt",
+          "seed_offset": 707,
+          "normal_strength": 6.2,
+          "roughness_range": [
+            0.1,
+            0.78
+          ],
+          "metallic_range": [
+            0.12,
+            0.48
+          ],
+          "has_emissive": true,
+          "emissive_strength": 3.6,
+          "palette": {
+            "basalt_dark": [
+              0.07,
+              0.08,
+              0.11
+            ],
+            "basalt_mid": [
+              0.15,
+              0.17,
+              0.22
+            ],
+            "crystal_violet": [
+              0.56,
+              0.2,
+              0.96
+            ],
+            "crystal_teal": [
+              0.14,
+              0.86,
+              0.84
+            ],
+            "emissive_primary": [
+              0.68,
+              0.26,
+              1.0
+            ],
+            "emissive_secondary": [
+              0.12,
+              0.94,
+              0.88
+            ]
+          },
+          "pattern": {
+            "basalt_cells": 42,
+            "crystal_cells": 36,
+            "crystal_prob": 0.36,
+            "vein_threshold": 0.022,
+            "facet_sharpness": 1.75,
+            "rock_noise_freq": 20,
+            "rock_noise_amp": 0.2
+          }
+        },
+        {
+          "id": "mossy_ancient_stone",
+          "display_name": "Mossy Ancient Stone",
+          "category": "Organic Masonry",
+          "generator_mode": "mossy_stone",
+          "seed_offset": 808,
+          "normal_strength": 5.6,
+          "roughness_range": [
+            0.48,
+            0.94
+          ],
+          "metallic_range": [
+            0.0,
+            0.04
+          ],
+          "has_emissive": false,
+          "emissive_strength": 0.0,
+          "palette": {
+            "stone_dark": [
+              0.24,
+              0.25,
+              0.23
+            ],
+            "stone_light": [
+              0.46,
+              0.45,
+              0.41
+            ],
+            "crevice_soil": [
+              0.11,
+              0.1,
+              0.08
+            ],
+            "moss_dark": [
+              0.1,
+              0.24,
+              0.09
+            ],
+            "moss_bright": [
+              0.26,
+              0.48,
+              0.16
+            ]
+          },
+          "pattern": {
+            "stone_cells": 28,
+            "warp_freq": 6,
+            "warp_amp": 0.022,
+            "crevice_width": 0.022,
+            "moss_spread": 0.048,
+            "moss_noise_freq": 24,
+            "stone_grain_freq": 32,
+            "stone_grain_amp": 0.18
+          }
+        },
+        {
+          "id": "industrial_steel_grate",
+          "display_name": "Industrial Steel Grate",
+          "category": "Structural Metal",
+          "generator_mode": "steel_grate",
+          "seed_offset": 909,
+          "normal_strength": 5.4,
+          "roughness_range": [
+            0.22,
+            0.72
+          ],
+          "metallic_range": [
+            0.68,
+            0.95
+          ],
+          "has_emissive": false,
+          "emissive_strength": 0.0,
+          "palette": {
+            "steel_dark": [
+              0.12,
+              0.14,
+              0.16
+            ],
+            "steel_rib": [
+              0.32,
+              0.36,
+              0.41
+            ],
+            "steel_edge": [
+              0.56,
+              0.6,
+              0.65
+            ],
+            "void_depth": [
+              0.03,
+              0.04,
+              0.05
+            ],
+            "oxide_tint": [
+              0.28,
+              0.17,
+              0.11
+            ]
+          },
+          "pattern": {
+            "frame_grid": 4,
+            "slot_cols": 16,
+            "slot_rows": 32,
+            "rib_width": 0.14,
+            "slot_border": 0.24,
+            "diamond_freq": 16,
+            "grime_freq": 10,
+            "grime_amp": 0.32
+          }
+        },
+        {
+          "id": "holographic_carbon_weave",
+          "display_name": "Holographic Carbon Weave",
+          "category": "Composite Fabric",
+          "generator_mode": "carbon_weave",
+          "seed_offset": 1010,
+          "normal_strength": 3.8,
+          "roughness_range": [
+            0.1,
+            0.36
+          ],
+          "metallic_range": [
+            0.42,
+            0.86
+          ],
+          "has_emissive": true,
+          "emissive_strength": 1.65,
+          "palette": {
+            "carbon_dark": [
+              0.05,
+              0.06,
+              0.08
+            ],
+            "carbon_mid": [
+              0.14,
+              0.16,
+              0.21
+            ],
+            "holo_cyan": [
+              0.16,
+              0.88,
+              0.96
+            ],
+            "holo_violet": [
+              0.66,
+              0.28,
+              0.98
+            ],
+            "holo_gold": [
+              0.95,
+              0.78,
+              0.28
+            ]
+          },
+          "pattern": {
+            "weave_repeats": 32,
+            "twill_period": 4,
+            "strand_gap": 0.12,
+            "strand_arch_power": 0.65,
+            "iridescence_freq": 4,
+            "iridescence_strength": 0.34,
+            "emissive_shimmer_threshold": 0.62
+          }
+        },
+        {
+          "id": "stylized_desert_dunes",
+          "display_name": "Stylized Desert Dunes",
+          "category": "Terrain Sand",
+          "generator_mode": "desert_dunes",
+          "seed_offset": 1111,
+          "normal_strength": 4.0,
+          "roughness_range": [
+            0.58,
+            0.88
+          ],
+          "metallic_range": [
+            0.0,
+            0.05
+          ],
+          "has_emissive": false,
+          "emissive_strength": 0.0,
+          "palette": {
+            "sand_shadow": [
+              0.64,
+              0.39,
+              0.21
+            ],
+            "sand_mid": [
+              0.84,
+              0.61,
+              0.36
+            ],
+            "sand_crest": [
+              0.96,
+              0.82,
+              0.58
+            ],
+            "quartz_sparkle": [
+              1.0,
+              0.95,
+              0.82
+            ]
+          },
+          "pattern": {
+            "primary_wave_freq": 6,
+            "secondary_wave_freq": 18,
+            "warp_freq": 3,
+            "warp_amp": 0.14,
+            "ridge_sharpness": 1.45,
+            "grain_freq": 96,
+            "sparkle_threshold": 0.985,
+            "sparkle_roughness_drop": 0.38
+          }
+        },
+        {
+          "id": "frozen_glacier_ice",
+          "display_name": "Frozen Glacier Ice",
+          "category": "Cryogenic Mineral",
+          "generator_mode": "glacier_ice",
+          "seed_offset": 1212,
+          "normal_strength": 4.9,
+          "roughness_range": [
+            0.06,
+            0.66
+          ],
+          "metallic_range": [
+            0.04,
+            0.22
+          ],
+          "has_emissive": false,
+          "emissive_strength": 0.0,
+          "palette": {
+            "ice_deep": [
+              0.1,
+              0.34,
+              0.58
+            ],
+            "ice_mid": [
+              0.36,
+              0.72,
+              0.9
+            ],
+            "ice_bright": [
+              0.76,
+              0.93,
+              0.99
+            ],
+            "frost_snow": [
+              0.92,
+              0.97,
+              1.0
+            ]
+          },
+          "pattern": {
+            "fracture_cells": 24,
+            "fine_crack_cells": 58,
+            "warp_freq": 6,
+            "warp_amp": 0.028,
+            "crack_width": 0.022,
+            "frost_noise_freq": 14,
+            "frost_threshold": 0.62,
+            "depth_layer_freq": 8
+          }
+        }
+      ],
+      "blender_assets": {
+        "uv_projection_angle_limit_deg": 66.0,
+        "uv_island_margin": 0.02,
+        "bevel_segments": 3,
+        "subsurf_viewport_levels": 1,
+        "glb_export_format": "GLB",
+        "glb_image_format": "AUTO",
+        "mesh_primitives": {
+          "circle_deg": 360.0,
+          "half_circle_deg": 180.0,
+          "quarter_circle_deg": 90.0,
+          "half": 0.5,
+          "quarter": 0.25,
+          "third": 0.3333333333333333,
+          "two_thirds": 0.6666666666666667,
+          "two": 2.0,
+          "three": 3.0,
+          "four": 4.0,
+          "six": 6.0,
+          "eight": 8.0,
+          "twelve": 12.0,
+          "sixteen": 16.0,
+          "twenty_four": 24.0,
+          "thirty_two": 32.0,
+          "forty_eight": 48.0,
+          "sixty_four": 64.0,
+          "epsilon": 0.0001,
+          "ao_mix_factor": 0.65,
+          "normal_map_strength": 1.0,
+          "uv_world_scale": 0.65,
+          "emissive_boost_hero": 1.6,
+          "emissive_boost_ring": 4.2,
+          "glb_magic_hex": "676c5446",
+          "part_ratios": {
+            "nose_len_factor": 0.34,
+            "tail_len_factor": 0.22,
+            "intake_width_factor": 0.24,
+            "intake_height_factor": 0.42,
+            "intake_len_factor": 0.48,
+            "wing_tip_chord_factor": 0.32,
+            "canard_chord_factor": 0.28,
+            "thruster_core_scale": 0.72,
+            "visor_depth": 0.14,
+            "chest_core_radius": 0.19,
+            "chest_core_depth": 0.12,
+            "backpack_depth": 0.34,
+            "backpack_width_factor": 0.68,
+            "backpack_height_factor": 0.74,
+            "joint_radius": 0.14,
+            "arm_radius": 0.12,
+            "leg_radius": 0.15,
+            "portal_spire_height": 0.65,
+            "portal_clamp_size": 0.22,
+            "portal_clamp_count": 4,
+            "reactor_node_count": 6,
+            "reactor_node_radius": 0.065,
+            "crystal_inner_scale": 0.68,
+            "shader_band_tube": 0.032,
+            "dais_sides": 32,
+            "puck_sides": 24,
+            "floor_sides": 64,
+            "camera_sensor_width_mm": 36.0
+          }
+        },
+        "assets": [
+          {
+            "id": "interceptor_craft",
+            "display_name": "Interceptor Craft",
+            "category": "Aerospace Vehicle",
+            "filename": "interceptor_craft.glb",
+            "materials": {
+              "primary": "brushed_titanium_hull",
+              "armor": "cyber_hex_armor",
+              "canopy": "holographic_carbon_weave",
+              "emissive": "neon_circuit_floor"
+            },
+            "geometry": {
+              "fuselage_length": 3.4,
+              "fuselage_width": 0.88,
+              "fuselage_height": 0.46,
+              "nose_taper": 0.14,
+              "wing_span": 3.2,
+              "wing_chord": 1.45,
+              "wing_sweep_y": -0.65,
+              "wing_thickness": 0.09,
+              "canard_span": 1.35,
+              "canard_y": 0.92,
+              "tail_fin_height": 0.78,
+              "tail_fin_tilt_deg": 24.0,
+              "engine_offset_x": 0.34,
+              "engine_y": -1.48,
+              "engine_radius": 0.22,
+              "engine_length": 0.85,
+              "canopy_length": 1.15,
+              "canopy_width": 0.48,
+              "canopy_height": 0.28,
+              "canopy_y": 0.24,
+              "canopy_z": 0.22,
+              "pylon_offset_x": 1.45,
+              "pylon_length": 0.92,
+              "pylon_radius": 0.075,
+              "bevel_width": 0.025
+            },
+            "showcase_placement": {
+              "orbit_angle_deg": 20.0,
+              "orbit_radius": 2.75,
+              "z_elevation": 1.12,
+              "scale": 0.68,
+              "pitch_deg": 8.0,
+              "roll_deg": -12.0,
+              "yaw_offset_deg": -55.0
+            }
+          },
+          {
+            "id": "sentinel_mech",
+            "display_name": "Sentinel Mech",
+            "category": "Articulated Automaton",
+            "filename": "sentinel_mech.glb",
+            "materials": {
+              "primary": "cyber_hex_armor",
+              "frame": "industrial_steel_grate",
+              "plating": "brushed_titanium_hull",
+              "emissive": "neon_circuit_floor"
+            },
+            "geometry": {
+              "torso_width": 1.05,
+              "torso_depth": 0.78,
+              "torso_height": 0.92,
+              "torso_z": 1.72,
+              "pelvis_width": 0.72,
+              "pelvis_height": 0.34,
+              "pelvis_z": 1.08,
+              "head_radius": 0.32,
+              "head_z": 2.38,
+              "visor_width": 0.46,
+              "visor_height": 0.11,
+              "visor_y": 0.27,
+              "shoulder_offset_x": 0.86,
+              "shoulder_z": 2.02,
+              "shoulder_size": 0.46,
+              "arm_upper_len": 0.68,
+              "arm_lower_len": 0.72,
+              "cannon_length": 0.85,
+              "cannon_radius": 0.07,
+              "leg_offset_x": 0.36,
+              "thigh_length": 0.62,
+              "shin_length": 0.68,
+              "foot_length": 0.56,
+              "foot_width": 0.32,
+              "foot_height": 0.16,
+              "antenna_height": 0.48,
+              "bevel_width": 0.03
+            },
+            "showcase_placement": {
+              "orbit_angle_deg": 110.0,
+              "orbit_radius": 2.75,
+              "z_elevation": 0.38,
+              "scale": 0.72,
+              "pitch_deg": 0.0,
+              "roll_deg": 0.0,
+              "yaw_offset_deg": -90.0
+            }
+          },
+          {
+            "id": "obsidian_portal_gate",
+            "display_name": "Obsidian Portal Gate",
+            "category": "Architectural Monolith",
+            "filename": "obsidian_portal_gate.glb",
+            "materials": {
+              "primary": "obsidian_temple_brick",
+              "buttress": "alien_crystal_basalt",
+              "energy": "volcanic_magma_crust",
+              "hardware": "cyber_hex_armor"
+            },
+            "geometry": {
+              "plinth_width": 2.75,
+              "plinth_depth": 1.35,
+              "plinth_height": 0.26,
+              "step_inset": 0.22,
+              "pillar_offset_x": 1.02,
+              "pillar_width": 0.54,
+              "pillar_depth": 0.68,
+              "pillar_height": 2.55,
+              "lintel_width": 2.85,
+              "lintel_height": 0.48,
+              "lintel_depth": 0.78,
+              "outer_ring_radius": 0.88,
+              "outer_ring_tube": 0.11,
+              "inner_ring_radius": 0.72,
+              "inner_ring_tube": 0.055,
+              "ring_center_z": 1.52,
+              "ring_major_segments": 48,
+              "ring_minor_segments": 18,
+              "rune_node_count": 8,
+              "rune_node_size": 0.12,
+              "bevel_width": 0.035
+            },
+            "showcase_placement": {
+              "orbit_angle_deg": 200.0,
+              "orbit_radius": 2.75,
+              "z_elevation": 0.38,
+              "scale": 0.68,
+              "pitch_deg": 0.0,
+              "roll_deg": 0.0,
+              "yaw_offset_deg": 90.0
+            }
+          },
+          {
+            "id": "aether_reactor_core",
+            "display_name": "Aether Reactor Core",
+            "category": "Energy Relic",
+            "filename": "aether_reactor_core.glb",
+            "materials": {
+              "crystal_outer": "alien_crystal_basalt",
+              "crystal_inner": "frozen_glacier_ice",
+              "rings": "holographic_carbon_weave",
+              "pedestal": "brushed_titanium_hull",
+              "emissive": "neon_circuit_floor"
+            },
+            "geometry": {
+              "base_radius": 0.92,
+              "base_height": 0.34,
+              "emitter_arm_count": 4,
+              "emitter_arm_length": 0.74,
+              "emitter_arm_tilt_deg": 32.0,
+              "core_center_z": 1.58,
+              "crystal_height": 1.32,
+              "crystal_radius": 0.38,
+              "crystal_sides": 6,
+              "shard_count": 6,
+              "shard_orbit_radius": 0.56,
+              "shard_height": 0.52,
+              "shard_radius": 0.13,
+              "ring_radii": [
+                0.76,
+                0.94,
+                1.12
+              ],
+              "ring_tube_radii": [
+                0.045,
+                0.04,
+                0.035
+              ],
+              "ring_tilts_deg": [
+                [
+                  28.0,
+                  14.0,
+                  0.0
+                ],
+                [
+                  -34.0,
+                  42.0,
+                  20.0
+                ],
+                [
+                  56.0,
+                  -28.0,
+                  -35.0
+                ]
+              ],
+              "ring_segments": 64,
+              "bevel_width": 0.02
+            },
+            "showcase_placement": {
+              "orbit_angle_deg": 290.0,
+              "orbit_radius": 2.75,
+              "z_elevation": 0.38,
+              "scale": 0.74,
+              "pitch_deg": 0.0,
+              "roll_deg": 0.0,
+              "yaw_offset_deg": 0.0
+            }
+          }
+        ]
+      },
+      "showcase_scene": {
+        "studio_floor_radius": 28.0,
+        "studio_floor_uv_scale": 10.0,
+        "studio_floor_material": "wet_asphalt_rain",
+        "dais_outer_radius": 4.45,
+        "dais_outer_height": 0.24,
+        "dais_inner_radius": 3.55,
+        "dais_inner_height": 0.38,
+        "dais_glow_ring_radius": 4.48,
+        "dais_glow_ring_tube": 0.035,
+        "dais_material": "industrial_steel_grate",
+        "pedestal_radius": 0.92,
+        "pedestal_height": 0.18,
+        "pedestal_glow_tube": 0.025,
+        "center_totem_radius": 0.42,
+        "center_totem_height": 1.95,
+        "center_totem_z": 1.45,
+        "shader_ball_ring_radius": 5.35,
+        "shader_ball_radius": 0.44,
+        "shader_ball_z": 0.56,
+        "shader_ball_puck_radius": 0.42,
+        "shader_ball_puck_height": 0.14,
+        "shader_ball_segments": 48,
+        "shader_ball_rings": 24,
+        "shader_ball_uv_scale": 2.0,
+        "asset_bob_amp": 0.06,
+        "asset_spin_deg_per_loop": 360.0,
+        "world_bg_color": [
+          0.014,
+          0.018,
+          0.032,
+          1.0
+        ],
+        "world_bg_strength": 0.42,
+        "lights": [
+          {
+            "name": "KeySoftbox",
+            "type": "AREA",
+            "location": [
+              6.5,
+              -7.5,
+              8.2
+            ],
+            "target": [
+              0.0,
+              0.0,
+              1.3
+            ],
+            "energy": 1800.0,
+            "size": 5.5,
+            "color": [
+              0.88,
+              0.95,
+              1.0
+            ]
+          },
+          {
+            "name": "WarmRimArea",
+            "type": "AREA",
+            "location": [
+              -7.8,
+              5.2,
+              5.6
+            ],
+            "target": [
+              0.0,
+              0.0,
+              1.2
+            ],
+            "energy": 1450.0,
+            "size": 4.2,
+            "color": [
+              1.0,
+              0.64,
+              0.34
+            ]
+          },
+          {
+            "name": "CyanFillArea",
+            "type": "AREA",
+            "location": [
+              7.4,
+              6.4,
+              4.4
+            ],
+            "target": [
+              0.0,
+              0.0,
+              1.1
+            ],
+            "energy": 1100.0,
+            "size": 4.6,
+            "color": [
+              0.24,
+              0.78,
+              1.0
+            ]
+          },
+          {
+            "name": "TopBacklight",
+            "type": "AREA",
+            "location": [
+              0.0,
+              0.0,
+              10.5
+            ],
+            "target": [
+              0.0,
+              0.0,
+              0.8
+            ],
+            "energy": 920.0,
+            "size": 6.5,
+            "color": [
+              0.68,
+              0.54,
+              1.0
+            ]
+          },
+          {
+            "name": "AccentUnderGlow",
+            "type": "POINT",
+            "location": [
+              0.0,
+              0.0,
+              1.85
+            ],
+            "target": [
+              0.0,
+              0.0,
+              0.5
+            ],
+            "energy": 280.0,
+            "size": 0.45,
+            "color": [
+              0.18,
+              0.92,
+              1.0
+            ]
+          }
+        ]
+      },
+      "render_pipeline": {
+        "turntable_engine": "BLENDER_EEVEE_NEXT",
+        "turntable_samples": 12,
+        "eevee_use_raytracing": true,
+        "compositor_device": "GPU",
+        "still_engine": "CYCLES",
+        "still_cycles_backend": "OPTIX",
+        "still_samples": 64,
+        "still_max_bounces": 6,
+        "video_width": 1280,
+        "video_height": 720,
+        "video_fps": 30,
+        "turntable_duration_sec": 12,
+        "turntable_frames": 360,
+        "camera_orbit_radius": 11.8,
+        "camera_base_z": 4.9,
+        "camera_z_wave_amp": 0.75,
+        "camera_target_z": 1.38,
+        "camera_fov_deg": 44.0,
+        "camera_clip_start": 0.1,
+        "camera_clip_end": 180.0,
+        "still_views": [
+          {
+            "output_key": "screenshot_01_rel",
+            "frame_index": 36,
+            "orbit_angle_deg": -22.0,
+            "distance": 11.5,
+            "elevation_z": 4.5,
+            "target": [
+              0.0,
+              0.0,
+              1.42
+            ],
+            "fov_deg": 43.0
+          },
+          {
+            "output_key": "screenshot_02_rel",
+            "frame_index": 216,
+            "orbit_angle_deg": 156.0,
+            "distance": 11.6,
+            "elevation_z": 4.6,
+            "target": [
+              0.0,
+              0.0,
+              1.42
+            ],
+            "fov_deg": 43.0
+          }
+        ],
+        "color_management": {
+          "view_transform": "AgX",
+          "look": "AgX - Medium High Contrast",
+          "exposure": 0.15,
+          "gamma": 1.0
+        },
+        "compositor_glare": {
+          "enabled": true,
+          "glare_type": "FOG_GLOW",
+          "quality": "MEDIUM",
+          "threshold": 0.85,
+          "size": 7,
+          "mix": -0.25
+        },
+        "frame_image_format": "JPEG",
+        "frame_jpeg_quality": 94,
+        "still_image_format": "PNG",
+        "still_png_compression": 15
+      },
+      "audio_synthesis": {
+        "sample_rate_hz": 44100,
+        "channels": 2,
+        "bit_depth_max": 32767,
+        "bpm": 100.0,
+        "chord_duration_sec": 3.0,
+        "pad_chords_hz": [
+          [
+            110.0,
+            164.81,
+            220.0,
+            261.63,
+            329.63
+          ],
+          [
+            87.31,
+            130.81,
+            174.61,
+            220.0,
+            261.63
+          ],
+          [
+            130.81,
+            196.0,
+            261.63,
+            329.63,
+            392.0
+          ],
+          [
+            98.0,
+            146.83,
+            196.0,
+            246.94,
+            293.66
+          ]
+        ],
+        "arp_notes_hz": [
+          440.0,
+          523.25,
+          659.25,
+          783.99,
+          659.25,
+          523.25,
+          493.88,
+          392.0
+        ],
+        "pad_detune_ratio": 0.0045,
+        "pad_gain": 0.24,
+        "sub_bass_gain": 0.26,
+        "sub_pulse_hz": 3.3333333333333335,
+        "arp_gain": 0.14,
+        "arp_decay_rate": 6.5,
+        "shimmer_gain": 0.055,
+        "delay_sec": 0.3,
+        "delay_feedback": 0.32,
+        "fade_in_sec": 0.45,
+        "fade_out_sec": 0.75,
+        "master_drive": 1.15,
+        "master_ceiling": 0.88
+      },
+      "ffmpeg_encode": {
+        "video_codec": "libx264",
+        "pixel_format": "yuv420p",
+        "preset": "medium",
+        "crf": 18,
+        "audio_codec": "aac",
+        "audio_bitrate": "192k",
+        "vertical_width": 1080,
+        "vertical_height": 1920,
+        "vertical_bg_blur_sigma": 26,
+        "vertical_bg_brightness": -0.14,
+        "vertical_fg_scale_width": 1080,
+        "vertical_fg_crop_aspect_ratio": 1.15,
+        "vertical_crf": 19
+      }
+    }
+  }
+}
