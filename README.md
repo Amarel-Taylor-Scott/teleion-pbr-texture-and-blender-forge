@@ -124,6 +124,18 @@ python3 -m http.server 8080
 python3 tools/procedural_pbr_texture_forge.py --grid config/texture_forge_grid.json
 ```
 
+#### Check an alpha-tested cutout
+
+Use the optional mask tool to compare ordinary and coverage-adjusted mip levels. It accepts a grayscale PNG or the alpha channel of an RGBA or LA image. Use a new output directory and select the inclusive cutoff byte and number of lower levels explicitly.
+
+```bash
+python3 tools/alpha_coverage.py mask.png output-masks --cutoff 128 --levels 4
+```
+
+This example needs an input at least 16 pixels on its longer side. Each level is box-filtered directly from the source, including partial pixel weights for odd dimensions. The tool writes grayscale masks and a `coverage.csv` with source, ordinary and fitted pass counts. Divide each count by its own level's pixel count before comparing coverage.
+
+The fit uses a single scale per level and half-up byte rounding. Equal samples stay together. An unchanged level wins ties. If two improvements tie, the smaller passing count wins. Compare against the [DirectXTex coverage concept](https://github.com/microsoft/DirectXTex/wiki/ScaleMipMapsAlphaForCoverage) for context. This implementation uses a discrete pixel count. Retaining that count cannot guarantee connected stems or matching silhouettes. Inspect small features separately.
+
 ### 4. Generate All 4 Hero `.glb` Models & Turntable Showcase in Blender 4.3+
 
 ```bash
