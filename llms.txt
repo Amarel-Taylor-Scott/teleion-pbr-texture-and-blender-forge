@@ -1,0 +1,11 @@
+# Teleion PBR Texture & Blender Forge
+
+> Deterministic Python + Blender 4.3 procedural studio pipeline (MIT license) generating seamless 1024px 5-map PBR texture packs (albedo, normal, roughness, metallic, AO) and procedural hero GLB 3D meshes.
+
+## Key Links
+- Repository: https://github.com/Amarel-Taylor-Scott/teleion-pbr-texture-and-blender-forge
+- Structured Org Brain Feed: https://raw.githubusercontent.com/Amarel-Taylor-Scott/teleion-pbr-texture-and-blender-forge/main/graph/items.jsonl
+
+## Quick Verification
+- Run `python3 -m pytest -q` (10/10 automated texture and geometry pipeline tests pass).
+- Produces tileable 5-channel PBR sets compatible with Three.js r188, Babylon.js, Godot 4, and Blender Cycles/EEVEE.
